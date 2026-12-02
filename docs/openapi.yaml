@@ -1,0 +1,295 @@
+openapi: 3.1.0
+info:
+  title: Village Finder public API
+  version: "1.0.0"
+  summary: Read-only lookup of Indian states, districts, sub-districts, villages and PIN codes.
+  description: >
+    Static JSON files generated from Local Government Directory (LGD) open data by
+    `scraper/build_api.py` and served from GitHub Pages (CORS `*`). All identifiers
+    are LGD codes. Within v1, fields are only ever added. See docs/public-api.md.
+  license:
+    name: GODL-India (data); MIT (code)
+    url: https://data.gov.in/government-open-data-license-india
+servers:
+  - url: https://mchittineni.github.io/india-village-finder/api/v1
+paths:
+  /index.json:
+    get:
+      operationId: getIndex
+      summary: API root (covered states, counts, licence, endpoint templates)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Index" }
+  /states/{slug}.json:
+    get:
+      operationId: getState
+      summary: A state and its districts
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [andhra_pradesh, telangana, karnataka, tamil_nadu, kerala]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/State" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /districts/{district_code}.json:
+    get:
+      operationId: getDistrict
+      summary: A district and its sub-districts
+      parameters:
+        - name: district_code
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/District" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /subdistricts/{subdistrict_code}.json:
+    get:
+      operationId: getSubdistrict
+      summary: A sub-district (mandal / taluk) and all of its villages
+      parameters:
+        - name: subdistrict_code
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subdistrict" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /villages/{village_code}.json:
+    get:
+      operationId: getVillage
+      summary: One village, fully resolved
+      parameters:
+        - name: village_code
+          in: path
+          required: true
+          schema: { type: integer }
+          example: 584792
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Village" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /pincodes/{pin}.json:
+    get:
+      operationId: getPincode
+      summary: Every village that uses a PIN code (may span states)
+      parameters:
+        - name: pin
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[1-9][0-9]{5}$" }
+          example: "531024"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pincode" }
+        "404": { $ref: "#/components/responses/NotFound" }
+components:
+  responses:
+    NotFound:
+      description: No such code (GitHub Pages returns its HTML 404 page)
+  schemas:
+    NativeName:
+      type: [string, "null"]
+      description: Name in the state's script, if known
+    SubdistrictType:
+      type: string
+      enum: [mandal, taluk]
+    StateRef:
+      type: object
+      required: [code, slug, name]
+      properties:
+        code: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+    Counts:
+      type: object
+      properties:
+        districts: { type: integer }
+        subdistricts: { type: integer }
+        villages: { type: integer }
+        with_pincode: { type: [integer, "null"] }
+        with_coords: { type: integer }
+    Index:
+      type: object
+      required:
+        [api_version, generated_at, base_url, licence, attribution, endpoints, counts, states]
+      properties:
+        api_version: { type: string, const: v1 }
+        generated_at: { type: string, format: date-time }
+        base_url: { type: string, format: uri }
+        documentation: { type: string, format: uri }
+        licence:
+          type: object
+          properties:
+            name: { type: string }
+            url: { type: string, format: uri }
+            details: { type: string, format: uri }
+        attribution: { type: string }
+        endpoints:
+          type: object
+          additionalProperties: { type: string }
+        counts:
+          type: object
+          properties:
+            states: { type: integer }
+            districts: { type: integer }
+            subdistricts: { type: integer }
+            villages: { type: integer }
+            pincodes: { type: integer }
+        states:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/StateRef"
+              - type: object
+                properties:
+                  counts: { $ref: "#/components/schemas/Counts" }
+                  url: { type: string, format: uri }
+    State:
+      allOf:
+        - $ref: "#/components/schemas/StateRef"
+        - type: object
+          properties:
+            native_name: { $ref: "#/components/schemas/NativeName" }
+            iso: { type: string, example: IN-AP }
+            language: { type: string, example: te }
+            subdistrict_type: { $ref: "#/components/schemas/SubdistrictType" }
+            counts: { $ref: "#/components/schemas/Counts" }
+            source:
+              type: object
+              properties:
+                name: { type: [string, "null"] }
+                mirror: { type: [string, "null"] }
+                date: { type: [string, "null"] }
+                generated_at: { type: [string, "null"] }
+            districts:
+              type: array
+              items:
+                type: object
+                properties:
+                  code: { type: integer }
+                  name: { type: string }
+                  native_name: { $ref: "#/components/schemas/NativeName" }
+                  subdistrict_count: { type: integer }
+                  village_count: { type: integer }
+                  url: { type: string, format: uri }
+    District:
+      type: object
+      properties:
+        code: { type: integer }
+        name: { type: string }
+        native_name: { $ref: "#/components/schemas/NativeName" }
+        village_count: { type: integer }
+        subdistrict_type: { $ref: "#/components/schemas/SubdistrictType" }
+        state: { $ref: "#/components/schemas/StateRef" }
+        subdistricts:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: integer }
+              name: { type: string }
+              native_name: { $ref: "#/components/schemas/NativeName" }
+              village_count: { type: integer }
+              url: { type: string, format: uri }
+    VillageSummary:
+      type: object
+      required: [code, name, native_name, native_source, category, pincode, lat, lon]
+      properties:
+        code: { type: integer }
+        name: { type: string }
+        native_name: { $ref: "#/components/schemas/NativeName" }
+        native_source:
+          type: [string, "null"]
+          enum: [authoritative, transliterated, null]
+        category: { type: string, enum: [rural, urban] }
+        pincode: { type: [string, "null"] }
+        lat: { type: [number, "null"] }
+        lon: { type: [number, "null"] }
+    Subdistrict:
+      type: object
+      properties:
+        code: { type: integer }
+        name: { type: string }
+        native_name: { $ref: "#/components/schemas/NativeName" }
+        type: { $ref: "#/components/schemas/SubdistrictType" }
+        village_count: { type: integer }
+        district:
+          type: object
+          properties:
+            code: { type: integer }
+            name: { type: string }
+            url: { type: string, format: uri }
+        state: { $ref: "#/components/schemas/StateRef" }
+        villages:
+          type: array
+          items: { $ref: "#/components/schemas/VillageSummary" }
+    Village:
+      allOf:
+        - $ref: "#/components/schemas/VillageSummary"
+        - type: object
+          properties:
+            subdistrict:
+              type: object
+              properties:
+                code: { type: integer }
+                name: { type: string }
+                type: { $ref: "#/components/schemas/SubdistrictType" }
+                native_name: { $ref: "#/components/schemas/NativeName" }
+            district:
+              type: object
+              properties:
+                code: { type: integer }
+                name: { type: string }
+                native_name: { $ref: "#/components/schemas/NativeName" }
+            state: { $ref: "#/components/schemas/StateRef" }
+            url: { type: string, format: uri }
+    Pincode:
+      type: object
+      properties:
+        pincode: { type: string }
+        village_count: { type: integer }
+        villages:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: integer }
+              name: { type: string }
+              native_name: { $ref: "#/components/schemas/NativeName" }
+              subdistrict:
+                type: object
+                properties:
+                  code: { type: integer }
+                  name: { type: string }
+                  type: { $ref: "#/components/schemas/SubdistrictType" }
+              district:
+                type: object
+                properties:
+                  code: { type: integer }
+                  name: { type: string }
+              state: { $ref: "#/components/schemas/StateRef" }
