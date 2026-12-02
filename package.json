@@ -12,15 +12,28 @@
   "scripts": {
     "docs": "npm run docs:js && npm run docs:py && npm run docs:index",
     "docs:js": "jsdoc -c jsdoc.json",
-    "docs:py": "python3 -m pdoc scraper/pipeline.py scraper/lgd_client.py scraper/build_boundaries.py scraper/enrich_coords.py scraper/enrich_native_names.py scraper/changelog.py scraper/release_notes.py -o docs/api/python",
+    "docs:py": "python3 -m pdoc scraper/pipeline.py scraper/lgd_client.py scraper/build_boundaries.py scraper/enrich_coords.py scraper/enrich_native_names.py scraper/changelog.py scraper/release_notes.py scraper/build_api.py -o docs/api/python",
     "docs:index": "node scripts/docs-index.mjs",
     "docs:clean": "rm -rf docs/api",
-    "format": "prettier --write . && black scraper",
-    "format:check": "prettier --check . && black --check scraper"
+    "format": "prettier --write . && black scraper scripts",
+    "format:check": "prettier --check . && black --check scraper scripts",
+    "lint": "npm run lint:js && npm run lint:py",
+    "lint:js": "eslint .",
+    "lint:py": "ruff check scraper scripts",
+    "test": "npm run test:js && npm run test:py",
+    "test:js": "node --test \"tests/web/*.test.mjs\"",
+    "test:py": "python3 -m pytest scraper/tests -q",
+    "check": "npm run format:check && npm run lint && npm run test"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "docdash": "^2.0.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "jsdoc": "^4.0.5",
     "prettier": "^3.9.9"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

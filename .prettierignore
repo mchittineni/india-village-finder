@@ -21,3 +21,6 @@ kerala/web/
 
 # Python is formatted by Black, not Prettier.
 *.py
+
+# Static public API build output (scraper/build_api.py)
+/api/

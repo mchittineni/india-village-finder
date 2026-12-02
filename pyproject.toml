@@ -5,3 +5,25 @@
 line-length = 100
 target-version = ["py310", "py311", "py312"]
 # Black already skips .venv, __pycache__, etc. by default.
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["node_modules", "docs/api"]
+
+[tool.ruff.lint]
+# pyflakes + pycodestyle + isort + pyupgrade + bugbear + simplify + pylint subset.
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF", "PIE", "PL"]
+ignore = [
+  "E501",    # line length is Black's job
+  "PLC0415", # lazy imports are deliberate (optional heavy deps, faster CLI start)
+  "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", # complexity budgets: pipeline steps are long by nature
+  "PLR2004", # magic numbers: data thresholds are documented inline
+  "PLW0603", # module-level caches use `global`
+  "SIM105",  # explicit try/except/pass reads clearer than contextlib.suppress here
+  "RUF001", "RUF002", "RUF003", # Indic scripts / typographic punctuation are intentional
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Test doubles: nested patch contexts and stub class attrs are clearer as written.
+"scraper/tests/**" = ["PLR2004", "SIM117", "RUF012", "PLW0108"]
