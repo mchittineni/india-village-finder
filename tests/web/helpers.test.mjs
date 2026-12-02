@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { loadTemplate } from "./load.mjs";
+
+const { VF_I18N: I18N } = loadTemplate("i18n.js");
+const { VF_SOIL: SOIL } = loadTemplate("soil.js");
+const { VF_WEATHER: WX } = loadTemplate("weather.js");
+const { VF_MANDI: MANDI } = loadTemplate("mandi.js");
+const { VF_SCHEMES: SCHEMES } = loadTemplate("schemes.js");
+
+/** Every i18n key a helper can emit must have an English string. */
+function assertKnownKey(key) {
+  assert.notEqual(I18N.t("en", key), key, `missing i18n key: ${key}`);
+}
+
+describe("i18n", () => {
+  it("ships the seven UI languages with Urdu right-to-left", () => {
+    assert.deepEqual(
+      Array.from(I18N.LANGS, (l) => l.code),
+      ["en", "te", "kn", "ta", "ml", "hi", "ur"]
+    );
+    assert.equal(I18N.dirOf("ur"), "rtl");
+    assert.equal(I18N.dirOf("te"), "ltr");
+  });
+
+  it("falls back to English, then to the raw key", () => {
+    assert.equal(I18N.t("xx", "wx_clear"), I18N.t("en", "wx_clear"));
+    assert.equal(I18N.t("te", "__no_such_key__"), "__no_such_key__");
+  });
+
+  it("expands known placeholders and keeps unknown ones", () => {
+    const key = "__probe__";
+    // Unknown keys come back verbatim, so we can exercise interpolation on them.
+    assert.equal(I18N.t("en", "{a}-{b}", { a: 1 }), "1-{b}");
+    assert.equal(I18N.t("en", key, { a: 1 }), key);
+  });
+
+  it("transliterates into the target script", () => {
+    const ranges = { te: [0x0c00, 0x0c7f], kn: [0x0c80, 0x0cff], ta: [0x0b80, 0x0bff] };
+    for (const [lang, [lo, hi]] of Object.entries(ranges)) {
+      const out = I18N.translit(lang, "Ramapuram");
+      assert.ok(out.length > 0, lang);
+      const inScript = [...out].filter((c) => c.codePointAt(0) >= lo && c.codePointAt(0) <= hi);
+      assert.ok(inScript.length / [...out].length > 0.8, `${lang}: ${out}`);
+    }
+  });
+});
+
+describe("soil helpers", () => {
+  it("classifies texture by clay/sand thresholds", () => {
+    assert.equal(SOIL.texture(null, 10), "");
+    assert.equal(SOIL.texture(45, 10), "soil_tex_clay");
+    assert.equal(SOIL.texture(30, 10), "soil_tex_clayloam");
+    assert.equal(SOIL.texture(10, 70), "soil_tex_sandy");
+    assert.equal(SOIL.texture(10, 50), "soil_tex_sandyloam");
+    assert.equal(SOIL.texture(10, 30), "soil_tex_loam");
+  });
+
+  it("classifies pH at the 6.0 / 7.5 boundaries", () => {
+    assert.equal(SOIL.phClass(undefined), "");
+    assert.equal(SOIL.phClass(5.9), "soil_ph_acidic");
+    assert.equal(SOIL.phClass(6.0), "soil_ph_neutral");
+    assert.equal(SOIL.phClass(7.5), "soil_ph_neutral");
+    assert.equal(SOIL.phClass(7.6), "soil_ph_alkaline");
+  });
+
+  it("prioritises alkalinity, then acidity, then sandiness in the nutrient note", () => {
+    assert.equal(SOIL.noteKey(8.2, 80), "soil_note_alk");
+    assert.equal(SOIL.noteKey(5.0, 80), "soil_note_acid");
+    assert.equal(SOIL.noteKey(6.5, 70), "soil_note_sandy");
+    assert.equal(SOIL.noteKey(null, null), "soil_note_ok");
+  });
+
+  it("maps WRB groups to Indian common names", () => {
+    assert.equal(SOIL.groupKey("Vertisols"), "soil_grp_black");
+    assert.equal(SOIL.groupKey("Luvisols"), "soil_grp_red");
+    assert.equal(SOIL.groupKey("Podzols"), "");
+  });
+
+  it("only emits keys that exist in the English dictionary", () => {
+    const keys = [
+      SOIL.texture(45, 0),
+      SOIL.texture(30, 0),
+      SOIL.texture(0, 70),
+      SOIL.texture(0, 50),
+      SOIL.texture(0, 0),
+      SOIL.phClass(5),
+      SOIL.phClass(7),
+      SOIL.phClass(8),
+      SOIL.noteKey(8, 0),
+      SOIL.noteKey(5, 0),
+      SOIL.noteKey(7, 70),
+      SOIL.noteKey(7, 0),
+      ...["Vertisols", "Luvisols", "Fluvisols", "Arenosols", "Calcisols", "Leptosols"].map(
+        SOIL.groupKey
+      )
+    ];
+    keys.forEach(assertKnownKey);
+  });
+});
+
+describe("weather.describe", () => {
+  it("maps WMO weather codes to a key + icon", () => {
+    assert.equal(WX.describe(0).key, "wx_clear");
+    assert.equal(WX.describe(2).key, "wx_cloudy");
+    assert.equal(WX.describe(3).key, "wx_overcast");
+    assert.equal(WX.describe(45).key, "wx_fog");
+    assert.equal(WX.describe(53).key, "wx_drizzle");
+    assert.equal(WX.describe(63).key, "wx_rain");
+    assert.equal(WX.describe(95).key, "wx_storm");
+  });
+
+  it("covers every WMO code with a known i18n key", () => {
+    for (let code = 0; code <= 99; code++) assertKnownKey(WX.describe(code).key);
+  });
+});
+
+describe("mandi.matchDistrict", () => {
+  const data = {
+    byDistrict: {
+      Anantapur: [],
+      "East Godavari": [],
+      "West Godavari": [],
+      "Dr. B.R. Ambedkar Konaseema": [],
+      Kurnool: []
+    }
+  };
+
+  it("matches exact names regardless of case and punctuation", () => {
+    assert.equal(MANDI.matchDistrict(data, "KURNOOL"), "Kurnool");
+    assert.equal(MANDI.matchDistrict(data, "east-godavari"), "East Godavari");
+  });
+
+  it("matches renamed/respelled LGD districts to the Agmarknet name", () => {
+    assert.equal(MANDI.matchDistrict(data, "Ananthapuramu"), "Anantapur");
+    assert.equal(MANDI.matchDistrict(data, "Dr.B.R.A.Konaseema"), "Dr. B.R. Ambedkar Konaseema");
+  });
+
+  it("returns empty for blank input", () => {
+    assert.equal(MANDI.matchDistrict(data, ""), "");
+  });
+
+  it("lists districts alphabetically", () => {
+    assert.deepEqual(
+      Array.from(MANDI.districts(data), (d) => d.name),
+      Object.keys(data.byDistrict).sort()
+    );
+  });
+});
+
+describe("schemes", () => {
+  const data = {
+    schemes: [
+      {
+        slug: "pm-kisan",
+        name: { en: "PM-KISAN", te: "పీఎం-కిసాన్" },
+        brief: { en: "Income support to farmers" },
+        tags: ["income"]
+      },
+      { slug: "ysr-rythu-bharosa", name: { en: "Rythu Bharosa" }, tags: ["investment"] }
+    ]
+  };
+
+  it("localises names and briefs with English fallback", () => {
+    assert.equal(SCHEMES.name(data.schemes[0], "te"), "పీఎం-కిసాన్");
+    assert.equal(SCHEMES.name(data.schemes[1], "te"), "Rythu Bharosa");
+    assert.equal(SCHEMES.brief(data.schemes[0], "kn"), "Income support to farmers");
+    assert.equal(SCHEMES.brief(data.schemes[1], "en"), "");
+    assert.equal(SCHEMES.name({ slug: "x" }, "en"), "x");
+  });
+
+  it("searches across names in every language, briefs, tags and slug", () => {
+    const slugs = (q) => Array.from(SCHEMES.filter(data, q, "en"), (s) => s.slug);
+    assert.deepEqual(slugs(""), ["pm-kisan", "ysr-rythu-bharosa"]);
+    assert.deepEqual(slugs("కిసాన్"), ["pm-kisan"]);
+    assert.deepEqual(slugs("  INCOME "), ["pm-kisan"]);
+    assert.deepEqual(slugs("ysr"), ["ysr-rythu-bharosa"]);
+    assert.deepEqual(slugs("nothing"), []);
+  });
+
+  it("builds an encoded myScheme link", () => {
+    assert.equal(SCHEMES.link({ slug: "a b" }), "https://www.myscheme.gov.in/schemes/a%20b");
+  });
+});
