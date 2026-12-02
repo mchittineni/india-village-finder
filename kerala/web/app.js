@@ -555,6 +555,11 @@
     var srcHref = $("#src-link");
     if (srcHref && CFG.source) srcHref.href = CFG.source.url;
 
+    var mapEl = $("#map");
+    if (mapEl) mapEl.setAttribute("aria-label", t("map_label", { name: sname() }));
+    var skip = $(".skip-link");
+    if (skip) skip.textContent = t("skip_link");
+
     var s = $("#search");
     if (s) {
       s.placeholder = t("search_ph");
@@ -1882,6 +1887,11 @@
             if (d) selectDistrict(d);
           }
         });
+        if (d) {
+          a11yRegion(layer, rdist(d) + ", " + t("n_villages", { n: fmt(d.vc) }), function () {
+            selectDistrict(d);
+          });
+        }
       }
     }).addTo(map);
     if (fit) map.fitBounds(dLayer.getBounds(), { padding: [20, 20] });
@@ -1968,6 +1978,11 @@
               if (m) selectMandal(m);
             }
           });
+          if (m) {
+            a11yRegion(layer, rmand(m) + ", " + t("n_villages", { n: fmt(m.vc) }), function () {
+              selectMandal(m);
+            });
+          }
         }
       }
     ).addTo(map);
@@ -2054,6 +2069,75 @@
     );
   }
 
+  // ---- accessibility ---------------------------------------------------
+  /**
+   * Make a choropleth polygon reachable and operable without a mouse: it becomes a
+   * focusable button named after the region, Enter/Space drill in (same as a
+   * click), and focus mirrors hover (highlight + tooltip). Only the polygons of
+   * the current level are on the map, so the Tab order stays short.
+   * @param {L.Path} layer  Region polygon (SVG renderer).
+   * @param {string} label  Accessible name, e.g. "Guntur, 712 villages".
+   * @param {Function} activate  Drill-in action.
+   * @returns {void}
+   */
+  function a11yRegion(layer, label, activate) {
+    layer.on("add", function () {
+      var p = layer.getElement && layer.getElement();
+      if (!p) return;
+      p.setAttribute("tabindex", "0");
+      p.setAttribute("role", "button");
+      p.setAttribute("aria-label", label);
+      p.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activate();
+        }
+      });
+      p.addEventListener("focus", function () {
+        layer.fire("mouseover");
+        if (layer.getCenter) layer.openTooltip(layer.getCenter());
+      });
+      p.addEventListener("blur", function () {
+        layer.fire("mouseout");
+        layer.closeTooltip();
+      });
+    });
+  }
+
+  var srTimer = null;
+  /**
+   * Announce a navigation change to screen readers via the #sr-status live region.
+   * Cleared first and set on the next tick so repeating the same text is re-read.
+   * @param {string} msg  Text to announce.
+   * @returns {void}
+   */
+  function announce(msg) {
+    var live = $("#sr-status");
+    if (!live) return;
+    live.textContent = "";
+    clearTimeout(srTimer);
+    srTimer = setTimeout(function () {
+      live.textContent = msg;
+    }, 60);
+  }
+
+  /**
+   * Describe the current drill level in one sentence for #sr-status.
+   * @returns {string} e.g. "Guntur: 57 mandals".
+   */
+  function describeView() {
+    if (view.v) return vname(view.v);
+    if (view.m) return rmand(view.m) + ": " + t("n_villages", { n: fmt(view.m.vc) });
+    if (view.d) {
+      var di = view.d.i;
+      var nSub = regions.mandals.filter(function (m) {
+        return m.d === di;
+      }).length;
+      return rdist(view.d) + ": " + t("n_" + DIV + "s", { n: fmt(nSub) });
+    }
+    return sname() + ": " + fmt(regions.districts.length) + " " + t("districts");
+  }
+
   // ---- breadcrumb ------------------------------------------------------
   /**
    * Render the breadcrumb trail for the current drill level.
@@ -2073,6 +2157,7 @@
      */
     function crumb(label, active, fn) {
       var b = el("button", "crumb" + (active ? " active" : ""), esc(label));
+      if (active) b.setAttribute("aria-current", "page");
       if (!active && fn) b.onclick = fn;
       bc.appendChild(b);
     }
@@ -2105,6 +2190,7 @@
       sep();
       crumb(vname(view.v), true);
     }
+    announce(describeView());
   }
 
   // ---- panels ----------------------------------------------------------
