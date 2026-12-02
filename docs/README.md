@@ -2,6 +2,9 @@
 
 API reference documentation for the whole project, generated from in-code doc comments.
 
+> Looking for the **public data API** (village / PIN-code lookup as JSON)? See
+> [`public-api.md`](public-api.md) and its OpenAPI contract [`openapi.yaml`](openapi.yaml).
+
 - **Web app (JavaScript)**: [JSDoc](https://jsdoc.app/) reads the TSDoc-style `/** … */`
   comments in `scraper/web_template/*.js` and renders a browsable reference (modules,
   functions, and the data-shape `@typedef`s).
