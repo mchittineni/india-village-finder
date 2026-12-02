@@ -214,7 +214,7 @@ def get_engine(lang: str, beam: int):
                 "ai4bharat-transliteration is not installed.\n"
                 "  ./.venv/bin/pip install -r scraper/requirements-translit.txt\n"
                 f"  (import error: {e})"
-            )
+            ) from e
         print(f"[model] loading IndicXlit for '{lang}' (beam={beam}) ...", flush=True)
         _ENGINES[key] = XlitEngine(lang, beam_width=beam, rescore=True)
     return _ENGINES[key]
@@ -529,13 +529,13 @@ def main():
             "\n" + pad("state", 16) + pad("lang", 5) + pad("pairs", 8) + pad("exact", 9) + "charAcc"
         )
         for r in rows:
-            exact = "%.1f%%" % r["exact"]
+            exact = f"{r['exact']:.1f}%"
             print(
                 pad(r["slug"], 16)
                 + pad(r["lang"], 5)
                 + pad(r["n"], 8)
                 + pad(exact, 9)
-                + ("%.1f%%" % r["charAcc"])
+                + f"{r['charAcc']:.1f}%"
             )
         if TN:
             o_exact = "%.1f%%" % (100 * TE / TN)

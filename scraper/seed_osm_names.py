@@ -29,7 +29,6 @@ import time
 from pathlib import Path
 
 import requests
-
 from config import OSM_NAMES_FILE, STATES, resolve_codes
 
 # Public Overpass endpoints (same set the web app uses for nearby services).

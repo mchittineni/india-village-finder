@@ -109,8 +109,8 @@ def parse_note(text: str) -> dict | None:
 
 def emit_note(meta: dict[str, str], body: str) -> str:
     lines = ["---"]
-    for k, v in meta.items():
-        v = str(v)
+    for k, raw in meta.items():
+        v = str(raw)
         lines.append(f'{k}: "{v}"' if (":" in v or v == "") else f"{k}: {v}")
     lines.append("---")
     return "\n".join(lines) + "\n\n" + body
