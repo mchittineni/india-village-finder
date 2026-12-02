@@ -34,7 +34,7 @@ RANGE_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
 class RangeHandler(SimpleHTTPRequestHandler):
     """SimpleHTTPRequestHandler + single-range support + CORS."""
 
-    extensions_map = {
+    extensions_map = {  # noqa: RUF012 - overrides the stdlib class attribute
         **SimpleHTTPRequestHandler.extensions_map,
         ".pmtiles": "application/octet-stream",
         ".geojson": "application/geo+json",
@@ -44,15 +44,17 @@ class RangeHandler(SimpleHTTPRequestHandler):
         # Mirror the CORS + range exposure a production tile host must provide.
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Range")
-        self.send_header("Access-Control-Expose-Headers", "Content-Range, Content-Length, Accept-Ranges")
+        self.send_header(
+            "Access-Control-Expose-Headers", "Content-Range, Content-Length, Accept-Ranges"
+        )
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def do_OPTIONS(self):  # noqa: N802 (http.server naming)
+    def do_OPTIONS(self):
         self.send_response(204)
         self.end_headers()
 
-    def do_GET(self):  # noqa: N802
+    def do_GET(self):
         rng = self.headers.get("Range")
         path = self.translate_path(self.path.split("?", 1)[0])
         if not rng or not os.path.isfile(path):
