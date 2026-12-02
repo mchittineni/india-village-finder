@@ -14,6 +14,24 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Added
 
+- **Public read-only API** (`/api/v1`): static JSON for every state, district,
+  sub-district, village (by LGD code) and PIN code, generated on each Pages
+  deploy by `scraper/build_api.py` (not committed) and served with CORS `*`.
+  Documented in [`docs/public-api.md`](docs/public-api.md) with an OpenAPI 3.1
+  contract in [`docs/openapi.yaml`](docs/openapi.yaml).
+- **Screen-reader & keyboard access to the map**: district and mandal/taluk
+  polygons are focusable buttons named "<region>, N villages"; Enter/Space
+  drill in, focus shows the same highlight + tooltip as hover. A polite live
+  region announces each navigation ("Guntur: 57 mandals"), the active
+  breadcrumb carries `aria-current`, the map is a labelled region, and a
+  "Skip to search" link is the first Tab stop (all translated into 7 languages).
+- **Content-Security-Policy** on every state app: scripts only from the site
+  and the two pinned, SRI-checked CDNs (no inline script / `eval`), plus
+  `object-src 'none'`, `base-uri 'self'` and a strict referrer policy.
+- **Quality gates in CI**: new `lint` job (Prettier, Black, ESLint, Ruff) and
+  `js-tests` job (`node:test` unit tests for the template's pure helpers + a
+  check that every `<state>/web/` copy matches `scraper/web_template/`).
+  `npm run check` runs the same gates locally.
 - **Village detail view**: selecting a village opens it in the side panel with
   large one-tap tiles: Weather & forecast, Soil & fertilizer, Mandi prices,
   Govt schemes, Find nearby services, Show land parcels, Directions (Google

@@ -46,7 +46,7 @@ modern web interface or API.
 > **This release** delivers interactive village maps + search for **Andhra Pradesh**,
 > **Telangana**, **Karnataka**, **Tamil Nadu** and **Kerala** (District → Mandal/Taluk →
 > Village).
-> More states and a public API are on the roadmap.
+> A free, read-only [JSON API](docs/public-api.md) serves every village and PIN code; more states are on the roadmap.
 
 |                  | Andhra Pradesh |  Telangana |  Karnataka | Tamil Nadu |    Kerala |
 | ---------------- | -------------: | ---------: | ---------: | ---------: | --------: |
@@ -176,7 +176,7 @@ code>`); the **Share** tile uses the phone's share sheet (WhatsApp etc.) or copi
 ├── tamil_nadu/              # identical structure, for Tamil Nadu (sub-districts = Taluks)
 ├── kerala/                  # identical structure, for Kerala (Malayalam, sub-districts = Taluks)
 ├── tiles/                   # all-state boundary vector tiles (PMTiles; optional path)
-├── docs/                    # API reference build (JSDoc + pdoc) + hosting notes
+├── docs/                    # API reference build, public API docs + OpenAPI spec, hosting notes
 ├── notes/                   # project knowledge vault (Obsidian-compatible Markdown:
 │                            #   data-source dossiers, decision log, architecture maps)
 ├── scraper/                 # SHARED tooling one code path builds all states
@@ -367,13 +367,16 @@ See **[`CHANGELOG.md`](CHANGELOG.md)** for what changed in each release.
 ## Roadmap
 
 - [ ] **More states** the pipeline is state-code driven, so [adding one](CONTRIBUTING.md) is small.
-- [ ] **Public read-only API** for village / pincode lookup.
+- [x] **Public read-only API** static JSON for states, districts, sub-districts,
+      villages and PIN codes see [`docs/public-api.md`](docs/public-api.md).
 - [ ] **Better coordinate coverage** for villages.
 - [x] **Native-script names everywhere** authoritative LGD spellings where published, a
       neural model (IndicXlit) for the rest, covering villages _and_ districts/sub-districts/state.
 - [x] **Accessibility & ease of use** 44 px touch targets, WCAG AA text contrast,
       keyboard focus ring, reduced motion, translated labels, phone-first layout.
-- [ ] **Screen-reader audit** of the map itself (region choropleth, parcel layer).
+- [x] **Screen-reader & keyboard access to the map** focusable, named region polygons,
+      live announcements on navigation and a skip link (the parcel layer is a WebGL
+      canvas; its parcel list is the accessible alternative).
 
 Have an idea? [Open a feature request](https://github.com/mchittineni/india-village-finder/issues/new?template=feature_request.yml).
 

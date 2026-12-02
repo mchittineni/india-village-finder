@@ -46,8 +46,14 @@ python3 -m venv .venv
 - **Accessibility floor** for new UI: ≥44 px tap targets, 16 px text, AA contrast,
   a visible `:focus-visible` state, translated `aria-label`s, inline SVG icons (no
   emoji as icons), and it must work at 390 px wide.
-- **Formatting**: run `npm run format` (Prettier + Black); CI fails on
-  `prettier --check`.
+- **Formatting & linting**: run `npm run format` (Prettier + Black), then
+  `npm run check` before pushing, which runs everything CI runs: formatting,
+  ESLint + Ruff (`npm run lint`) and the JS + Python tests (`npm run test`).
+- **Web UI changes** go in `scraper/web_template/` and are copied into each
+  `<state>/web/` by the pipeline. For a UI-only change, copy them yourself:
+  `for s in andhra_pradesh telangana karnataka tamil_nadu kerala; do cp scraper/web_template/* $s/web/; done`.
+  CI fails if a copy drifts from the template. Unit tests for the template's pure
+  helpers live in `tests/web/`.
 - Preview locally: `python3 scripts/serve.py` from the repo root (supports HTTP range
   requests for the parcel layer), then open `http://localhost:8000/`.
 
