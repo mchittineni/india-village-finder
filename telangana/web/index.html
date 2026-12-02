@@ -3,6 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Content-Security-Policy (defence in depth; GitHub Pages can't set headers).
+         Scripts: this site + the two pinned, SRI-checked CDNs only (no inline/eval).
+         Data/tiles: any HTTPS host, so forks can self-host cadastre tiles
+         (docs/cadastral-hosting.md). 'unsafe-inline' styles: Leaflet positions
+         markers/tooltips with inline style attributes. blob: workers: MapLibre GL. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; worker-src 'self' blob:; child-src blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Village Finder — Visual Map</title>
     <link
       rel="icon"
@@ -72,6 +82,9 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#search">Skip to search</a>
+    <!-- Screen-reader announcements for map/panel navigation (filled by app.js). -->
+    <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     <div id="app">
       <!-- Sidebar -->
       <aside id="sidebar">
@@ -225,7 +238,7 @@
 
       <!-- Map -->
       <main id="map-wrap">
-        <div id="map"></div>
+        <div id="map" role="region" aria-label="Map"></div>
 
         <button
           id="show-sidebar"

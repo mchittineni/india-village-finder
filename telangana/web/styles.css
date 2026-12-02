@@ -49,6 +49,40 @@ body {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* Map regions are SVG paths: outlines don't follow the shape, so thicken the stroke. */
+path.leaflet-interactive:focus-visible {
+  outline: none;
+  stroke: var(--focus);
+  stroke-width: 4px;
+}
+/* Visually hidden but announced by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* Hidden until focused with the keyboard (first Tab stop). */
+.skip-link {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: -100px;
+  z-index: 10000;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 8px;
+}
 button {
   font-family: inherit;
   cursor: pointer;
