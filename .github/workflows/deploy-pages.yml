@@ -42,6 +42,10 @@ jobs:
       - name: Build API reference (JSDoc + pdoc)
         run: npm run docs
 
+      # Static read-only JSON API (docs/public-api.md). Build output, never committed.
+      - name: Build static public API
+        run: python scraper/build_api.py --out api/v1
+
       - name: Trim build-only files from the publish root
         run: |
           rm -rf node_modules package-lock.json .cache scraper/.cache scraper/tests

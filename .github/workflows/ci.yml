@@ -30,11 +30,66 @@ jobs:
           node-version: "24"
           requirements-file: scraper/requirements-dev.txt
 
-      - name: Code formatting check (Prettier)
-        run: npx prettier --check .
-
       - name: Validate data (pytest)
         run: python -m pytest scraper/tests -v
 
       - name: Transliteration accuracy (regression guard)
         run: node scraper/translit_eval.mjs --check
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-pipeline
+        with:
+          node-version: "24"
+          packages: ruff black
+          npm-install: "true"
+
+      - name: Formatting (Prettier)
+        run: npx prettier --check .
+
+      - name: Formatting (Black)
+        run: black --check scraper scripts
+
+      - name: Lint JavaScript (ESLint)
+        run: npx eslint . --max-warnings 0
+
+      - name: Lint Python (Ruff)
+        run: ruff check scraper scripts --output-format github
+
+  js-tests:
+    name: js-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-pipeline
+        with:
+          node-version: "24"
+
+      - name: Web template unit tests (node:test)
+        run: node --test "tests/web/*.test.mjs"
+
+      - name: Generated state apps match the template
+        run: |
+          set -e
+          for f in scraper/web_template/*; do
+            name=$(basename "$f")
+            for state in andhra_pradesh telangana karnataka tamil_nadu kerala; do
+              cmp -s "$f" "$state/web/$name" || {
+                echo "::error file=$state/web/$name::out of sync with scraper/web_template/$name (edit the template, then copy)"
+                exit 1
+              }
+            done
+          done
