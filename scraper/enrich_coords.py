@@ -27,7 +27,6 @@ import zipfile
 from pathlib import Path
 
 import requests
-
 from config import SLUG_BY_CODE, resolve_codes  # shared per-state registry
 
 HERE = Path(__file__).resolve().parent

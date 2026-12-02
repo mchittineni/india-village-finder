@@ -33,7 +33,6 @@ import time
 from pathlib import Path
 
 import requests
-
 from config import STATES, resolve_codes
 from lgd_datagov import USER_AGENT
 

@@ -28,14 +28,13 @@ Run:  python build_boundaries.py            (both states)
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import subprocess
 import tempfile
-import datetime as dt
 from pathlib import Path
 
 import requests
-
 from config import SLUG_BY_CODE, resolve_codes  # shared per-state registry
 
 try:
@@ -122,8 +121,8 @@ def filter_state(jsonl: Path, level: dict, state_code: int) -> dict:
     code_k, name_k = level["code"], level["name"]
     parent_k = level.get("parent")
     with open(jsonl, encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip().rstrip(",")
+        for raw in fh:
+            line = raw.strip().rstrip(",")
             if not line or line[0] != "{":
                 continue
             try:

@@ -44,8 +44,8 @@ import sys
 from pathlib import Path
 
 try:
-    from pmtiles.reader import MmapSource, Reader
     import mapbox_vector_tile as mvt
+    from pmtiles.reader import MmapSource, Reader
     from shapely.geometry import Point, shape
     from shapely.strtree import STRtree
 except ImportError:  # pragma: no cover - environment dependent
@@ -149,7 +149,7 @@ def aggregate_parcels(pmtiles: Path, source_layer: str, keys=("m_name", "v_name"
     entry → that property IS the LGD village code (TNGIS/KGIS-style tiles), so
     no name matching is needed downstream.
     Returns {key: [minLat, minLng, maxLat, maxLng, sumCLat, sumCLng, nParcels]}."""
-    r = Reader(MmapSource(open(pmtiles, "rb")))
+    r = Reader(MmapSource(open(pmtiles, "rb")))  # noqa: SIM115 - mmap must outlive this scope
     hdr = r.header()
     z = hdr["max_zoom"]
     lat_lo = hdr["min_lat_e7"] / 1e7
@@ -214,8 +214,7 @@ def aggregate_parcels(pmtiles: Path, source_layer: str, keys=("m_name", "v_name"
                 # clamp so an edge parcel doesn't overshoot into neighbouring
                 # ground. The union across the tiles a village spans still
                 # reconstructs its full extent.
-                clamp = lambda v: 0.0 if v < 0 else (EXTENT if v > EXTENT else v)
-                mnx, mny, mxx, mxy = clamp(mnx), clamp(mny), clamp(mxx), clamp(mxy)
+                mnx, mny, mxx, mxy = (min(max(v, 0.0), EXTENT) for v in (mnx, mny, mxx, mxy))
                 lng_a, lat_a = tile_to_lnglat(mnx, mny, z, x, y)
                 lng_b, lat_b = tile_to_lnglat(mxx, mxy, z, x, y)
                 blo_lat, bhi_lat = min(lat_a, lat_b), max(lat_a, lat_b)

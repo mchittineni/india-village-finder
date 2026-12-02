@@ -1,4 +1,5 @@
 -r requirements.txt
 pytest>=9.1.1
 black>=26.5.1    # Python formatter (see pyproject.toml; `npm run format`)
+ruff>=0.17.6     # Python linter (see pyproject.toml; `npm run lint:py`)
 pdoc>=16.0.0      # Python API reference generator (see docs/, `npm run docs:py`)

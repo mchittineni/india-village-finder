@@ -26,8 +26,8 @@ User-Agent, and the caller (fetch.py) adds rate limiting + retries.
 
 from __future__ import annotations
 
-import re
 import json
+import re
 from typing import Any
 
 import requests
@@ -185,7 +185,7 @@ def _jsobj_to_python(js: str) -> list[dict[str, Any]]:
     try:
         return json.loads(out)
     except json.JSONDecodeError as e:
-        raise LGDError(f"Could not parse DWR payload: {e}\n---\n{out[:400]}")
+        raise LGDError(f"Could not parse DWR payload: {e}\n---\n{out[:400]}") from e
 
 
 if __name__ == "__main__":
