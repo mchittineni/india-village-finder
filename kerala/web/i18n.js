@@ -82,6 +82,8 @@ window.VF_I18N = (function () {
       report_issue: "Report an issue",
       source: "Source",
       home: "Home — all states",
+      map_label: "Map of {name}. Every area is also listed in the side panel.",
+      skip_link: "Skip to search",
       language: "Language",
       hide_panel: "Hide panel",
       show_panel: "Show panel",
@@ -246,6 +248,8 @@ window.VF_I18N = (function () {
       report_issue: "సమస్యను నివేదించండి",
       source: "సోర్స్",
       home: "హోమ్ — అన్ని రాష్ట్రాలు",
+      map_label: "{name} పటం. ప్రతి ప్రాంతం పక్క ప్యానెల్‌లో కూడా జాబితాలో ఉంది.",
+      skip_link: "శోధనకు వెళ్ళండి",
       language: "భాష",
       hide_panel: "ప్యానెల్ దాచు",
       show_panel: "ప్యానెల్ చూపించు",
@@ -411,6 +415,8 @@ window.VF_I18N = (function () {
       report_issue: "समस्या की रिपोर्ट करें",
       source: "स्रोत",
       home: "होम — सभी राज्य",
+      map_label: "{name} का नक्शा। हर क्षेत्र साइड पैनल में भी सूचीबद्ध है।",
+      skip_link: "खोज पर जाएँ",
       language: "भाषा",
       hide_panel: "पैनल छिपाएँ",
       show_panel: "पैनल दिखाएँ",
@@ -576,6 +582,8 @@ window.VF_I18N = (function () {
       report_issue: "ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ",
       source: "ಮೂಲ",
       home: "ಮುಖಪುಟ — ಎಲ್ಲಾ ರಾಜ್ಯಗಳು",
+      map_label: "{name} ನಕ್ಷೆ. ಪ್ರತಿಯೊಂದು ಪ್ರದೇಶವೂ ಪಕ್ಕದ ಫಲಕದಲ್ಲಿಯೂ ಪಟ್ಟಿಯಾಗಿದೆ.",
+      skip_link: "ಹುಡುಕಾಟಕ್ಕೆ ಹೋಗಿ",
       language: "ಭಾಷೆ",
       hide_panel: "ಪ್ಯಾನೆಲ್ ಮರೆಮಾಡಿ",
       show_panel: "ಪ್ಯಾನೆಲ್ ತೋರಿಸಿ",
@@ -740,6 +748,8 @@ window.VF_I18N = (function () {
       report_issue: "مسئلہ رپورٹ کریں",
       source: "ماخذ",
       home: "ہوم — تمام ریاستیں",
+      map_label: "{name} کا نقشہ۔ ہر علاقہ سائیڈ پینل میں بھی درج ہے۔",
+      skip_link: "تلاش پر جائیں",
       language: "زبان",
       hide_panel: "پینل چھپائیں",
       show_panel: "پینل دکھائیں",
@@ -904,6 +914,8 @@ window.VF_I18N = (function () {
       report_issue: "சிக்கலைப் புகாரளி",
       source: "மூலம்",
       home: "முகப்பு — அனைத்து மாநிலங்கள்",
+      map_label: "{name} வரைபடம். ஒவ்வொரு பகுதியும் பக்கப் பலகத்திலும் பட்டியலிடப்பட்டுள்ளது.",
+      skip_link: "தேடலுக்குச் செல்லவும்",
       language: "மொழி",
       hide_panel: "பலகத்தை மறை",
       show_panel: "பலகத்தைக் காட்டு",
@@ -1071,6 +1083,8 @@ window.VF_I18N = (function () {
       report_issue: "പ്രശ്നം അറിയിക്കുക",
       source: "ഉറവിടം",
       home: "ഹോം — എല്ലാ സംസ്ഥാനങ്ങളും",
+      map_label: "{name} ഭൂപടം. ഓരോ പ്രദേശവും വശത്തെ പാനലിലും പട്ടികപ്പെടുത്തിയിട്ടുണ്ട്.",
+      skip_link: "തിരയലിലേക്ക് പോകുക",
       language: "ഭാഷ",
       hide_panel: "പാനൽ മറയ്ക്കുക",
       show_panel: "പാനൽ കാണിക്കുക",
@@ -1363,8 +1377,8 @@ window.VF_I18N = (function () {
   // tokenizer keys, longest first so digraphs win
   var TOKKEYS = (function () {
     var keys = [];
-    for (var k in C) if (C.hasOwnProperty(k)) keys.push(k);
-    for (var v in V) if (V.hasOwnProperty(v)) keys.push(v);
+    for (var k in C) if (Object.prototype.hasOwnProperty.call(C, k)) keys.push(k);
+    for (var v in V) if (Object.prototype.hasOwnProperty.call(V, v)) keys.push(v);
     return keys.sort(function (a, b) {
       return b.length - a.length;
     });
@@ -1478,7 +1492,7 @@ window.VF_I18N = (function () {
       var tk = toks[i];
       if (CUR[tk]) {
         out += CUR[tk];
-      } else if (VUR.hasOwnProperty(tk)) {
+      } else if (Object.prototype.hasOwnProperty.call(VUR, tk)) {
         if (i === 0) {
           out += tk === "aa" ? "آ" : "ا";
           if (tk !== "aa") out += VUR[tk];
