@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -101,7 +102,17 @@ def fetch_overpass(query: str, session: requests.Session, retries: int = 4) -> l
             if resp.status_code in (429, 502, 503, 504):
                 raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
             resp.raise_for_status()
-            return resp.json().get("elements", [])
+            try:
+                payload = resp.json()
+            except ValueError as err:
+                # Overpass reports server-side failures (e.g. a mirror whose DB is
+                # down) as HTTP 200 with an HTML "OSM3S Response" body, not JSON.
+                snippet = " ".join(resp.text.split())[:160]
+                raise ValueError(f"non-JSON response (HTTP {resp.status_code}): {snippet}") from err
+            if payload.get("remark") and not payload.get("elements"):
+                # Query timeout / out-of-memory comes back as JSON with a remark.
+                raise ValueError(f"Overpass remark: {payload['remark']}")
+            return payload.get("elements", [])
         except (requests.RequestException, ValueError) as e:
             last = e
             if attempt == retries - 1:
@@ -120,9 +131,20 @@ def fetch_overpass(query: str, session: requests.Session, retries: int = 4) -> l
     raise RuntimeError(f"Overpass unreachable: {last}")
 
 
-def seed(state_codes, out_path: Path = OSM_NAMES_FILE) -> dict:
+def _write(merged: dict, out_path: Path) -> None:
+    out_path.write_text(
+        json.dumps(merged, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def seed(state_codes, out_path: Path = OSM_NAMES_FILE) -> tuple[dict, list[str]]:
     """Query OSM for the given states and merge results into ``out_path``.
-    Returns the merged mapping."""
+
+    A state whose query fails is skipped (its previously seeded names are kept)
+    rather than aborting the run, and the file is rewritten after every
+    successful state so a later failure never discards earlier harvests.
+    Returns ``(merged mapping, slugs of states that failed)``."""
     merged: dict[str, dict] = {}
     if out_path.exists():
         try:
@@ -130,6 +152,7 @@ def seed(state_codes, out_path: Path = OSM_NAMES_FILE) -> dict:
         except (OSError, json.JSONDecodeError):
             merged = {}
 
+    failed: list[str] = []
     with requests.Session() as s:
         for i, code in enumerate(state_codes):
             cfg = STATES[code]
@@ -140,27 +163,36 @@ def seed(state_codes, out_path: Path = OSM_NAMES_FILE) -> dict:
             if i:  # courtesy pause between whole-state queries (Overpass etiquette)
                 time.sleep(30)
             print(f"[osm] {cfg['slug']} ({iso}) name:{lang} ...")
-            elements = fetch_overpass(build_query(iso, lang), s)
+            try:
+                elements = fetch_overpass(build_query(iso, lang), s)
+            except RuntimeError as e:
+                print(f"::warning::OSM seeding skipped {cfg['slug']}: {e}")
+                failed.append(cfg["slug"])
+                continue
             found = parse_elements(elements, lang)
             merged.setdefault(lang, {})
             before = len(merged[lang])
             merged[lang].update(found)  # newer harvest wins for a given name
             print(f"    {len(found)} names ({len(merged[lang]) - before} new)")
+            _write(merged, out_path)
 
-    out_path.write_text(
-        json.dumps(merged, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
     total = sum(len(v) for v in merged.values())
-    print(f"[osm] wrote {out_path.name}: {total} names across {len(merged)} language(s)")
-    return merged
+    print(f"[osm] {out_path.name}: {total} names across {len(merged)} language(s)")
+    if failed:
+        print(f"[osm] failed states: {', '.join(failed)}")
+    return merged, failed
 
 
 def main():
     ap = argparse.ArgumentParser(description="Seed native place names from OpenStreetMap")
     ap.add_argument("--state", default="all", help="ap | tg | ka | tn | kl | all (default: all)")
     args = ap.parse_args()
-    seed(resolve_codes(args.state))
+    codes = resolve_codes(args.state)
+    _, failed = seed(codes)
+    attempted = [c for c in codes if STATES[c].get("iso")]
+    if attempted and len(failed) == len(attempted):
+        # Nothing harvested at all — fail loudly so the outage is visible.
+        sys.exit("[osm] every state failed; Overpass appears to be down")
 
 
 if __name__ == "__main__":
