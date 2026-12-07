@@ -25,7 +25,7 @@ jobs:
   seed:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
 
     env:
       OSM_STATE: ${{ inputs.state || 'all' }}
@@ -38,6 +38,14 @@ jobs:
         uses: ./.github/actions/setup-pipeline
         with:
           packages: requests
+
+      # Start from the last published harvest so a state that fails this run
+      # keeps its previous names instead of vanishing from the data branch.
+      - name: Restore previous harvest
+        run: |
+          if git fetch -q --depth 1 origin data/osm-names; then
+            git show FETCH_HEAD:scraper/osm_names.json > scraper/osm_names.json || rm -f scraper/osm_names.json
+          fi
 
       - name: Harvest native names from OpenStreetMap
         run: python scraper/seed_osm_names.py --state "$OSM_STATE"
