@@ -139,9 +139,10 @@ jobs:
         id: tests
         if: steps.overlay.outputs.count != '0'
         continue-on-error: true
-        run: |
-          python -m pytest scraper/tests -v | tee /tmp/pytest.txt
-          echo "outcome=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+        # `shell: bash` adds -o pipefail, so a pytest failure fails the step
+        # (and steps.tests.outcome) instead of being masked by tee's exit 0.
+        shell: bash
+        run: python -m pytest scraper/tests -v | tee /tmp/pytest.txt
 
       - name: Detect real data changes
         id: changed
