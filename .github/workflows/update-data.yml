@@ -195,6 +195,7 @@ jobs:
           delete-branch: true
           add-paths: |
             */web/data/**
+            */web/config.js
             */data/**
             scraper/translit_overrides*.json
             notes/translit-review/**
