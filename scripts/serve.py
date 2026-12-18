@@ -100,13 +100,22 @@ class RangeHandler(SimpleHTTPRequestHandler):
                 remaining -= len(chunk)
 
 
+class Server(ThreadingHTTPServer):
+    """ThreadingHTTPServer with a deeper listen queue. The stock backlog of 5
+    drops connections when a browser (or parallel browser tests) asks for many
+    files at once."""
+
+    request_queue_size = 128
+    daemon_threads = True
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Dev static server with Range + CORS")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--dir", default=".", help="directory to serve (default: repo root)")
     args = ap.parse_args()
     os.chdir(args.dir)
-    with ThreadingHTTPServer(("127.0.0.1", args.port), RangeHandler) as httpd:
+    with Server(("127.0.0.1", args.port), RangeHandler) as httpd:
         print(f"serving {os.getcwd()} at http://localhost:{args.port}  (Ctrl+C to stop)")
         try:
             httpd.serve_forever()
