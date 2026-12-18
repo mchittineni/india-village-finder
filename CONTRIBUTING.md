@@ -54,6 +54,11 @@ python3 -m venv .venv
   `for s in andhra_pradesh telangana karnataka tamil_nadu kerala; do cp scraper/web_template/* $s/web/; done`.
   CI fails if a copy drifts from the template. Unit tests for the template's pure
   helpers live in `tests/web/`.
+- **Browser tests** for the main path (open a state, search, open a village,
+  keyboard, load errors, axe) live in `tests/e2e/` and run in Chromium with
+  Playwright: `npx playwright install chromium` once, then `npm run test:e2e`.
+  Outside hosts get fixed replies, so only the CDN files need the network. CI
+  runs them in the `e2e` job and uploads screenshots and traces when they fail.
 - Preview locally: `python3 scripts/serve.py` from the repo root (supports HTTP range
   requests for the parcel layer), then open `http://localhost:8000/`.
 
