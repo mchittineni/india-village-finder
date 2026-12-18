@@ -182,3 +182,22 @@ describe("schemes", () => {
     assert.equal(SCHEMES.link({ slug: "a b" }), "https://www.myscheme.gov.in/schemes/a%20b");
   });
 });
+
+describe("mandi.ageDays", () => {
+  const now = Date.parse("2026-12-15T12:00:00Z");
+
+  it("counts whole days since the snapshot", () => {
+    assert.equal(MANDI.ageDays("2026-12-15T02:00:00Z", now), 0);
+    assert.equal(MANDI.ageDays("2026-12-13T11:00:00Z", now), 2);
+    assert.equal(MANDI.ageDays("2026-09-25T11:58:05Z", now), 81);
+  });
+
+  it("returns null for a missing or bad timestamp", () => {
+    assert.equal(MANDI.ageDays("", now), null);
+    assert.equal(MANDI.ageDays("not a date", now), null);
+  });
+
+  it("never goes negative for a clock-skewed snapshot", () => {
+    assert.equal(MANDI.ageDays("2026-12-16T00:00:00Z", now), 0);
+  });
+});
