@@ -1,0 +1,121 @@
+// Main path through a state app, in a real browser. Network outside the app and
+// its CDN files gets fixed replies (fixtures.mjs).
+import AxeBuilder from "@axe-core/playwright";
+import { test, expect, openState, STATES } from "./fixtures.mjs";
+
+test.describe("state pages", () => {
+  for (const slug of STATES) {
+    test(`${slug} opens with no console error`, async ({ page, errors }) => {
+      await openState(page, slug);
+      await expect(page.locator("#breadcrumb")).not.toBeEmpty();
+      await expect(page.locator("#freshness")).not.toBeEmpty();
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test("search, open a village, and share its #v= link", async ({ page, errors }) => {
+  await openState(page, "telangana");
+  await page.locator("#search").fill("Bheempur");
+  await page.locator("#panel button.row", { hasText: "PIN 504312" }).first().click();
+
+  await expect(page).toHaveURL(/#v=568959$/);
+  const crumbs = page.locator("#breadcrumb");
+  await expect(crumbs).toContainText("Adilabad");
+  await expect(crumbs).toContainText("Bheempur");
+  await expect(page.locator("#panel")).toContainText("LGD 568959");
+
+  // A shared link opens straight onto the same village.
+  const link = page.url();
+  const fresh = await page.context().newPage();
+  await fresh.goto(link);
+  await expect(fresh.locator("#panel")).toContainText("LGD 568959", { timeout: 20_000 });
+  await fresh.close();
+
+  expect(errors).toEqual([]);
+});
+
+test("keyboard: Tab into the map, open an area with Enter, Tab out", async ({ page }) => {
+  test.fail(true, "Known bug #108: focusing an area calls bringToFront() and drops focus");
+  await openState(page, "telangana");
+  const before = await page.locator("#breadcrumb").innerText();
+
+  await page.locator("#search").focus();
+  // True when focus sits on an area (SVG path) inside the map.
+  const inMap = () =>
+    page.evaluate(() => {
+      const a = document.activeElement;
+      return !!a && a.tagName === "path" && !!document.querySelector("#map")?.contains(a);
+    });
+  for (let i = 0; i < 40 && !(await inMap()); i++) await page.keyboard.press("Tab");
+  expect(await inMap(), "an area on the map takes focus").toBe(true);
+
+  await page.waitForTimeout(200);
+  expect(await inMap(), "the focused area keeps focus").toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#breadcrumb")).not.toHaveText(before);
+
+  let left = false;
+  for (let i = 0; i < 300 && !left; i++) {
+    await page.keyboard.press("Tab");
+    left = await page.evaluate(
+      () => !document.querySelector("#map").contains(document.activeElement)
+    );
+  }
+  expect(left, "Tab can leave the map").toBe(true);
+});
+
+test("a failed villages.json shows an error with Retry", async ({ page }) => {
+  test.fail(true, "Known bug #109: the page loops forever when villages.json fails");
+  test.setTimeout(20_000);
+  await page.route("**/web/data/villages.json", (route) => route.abort());
+  await openState(page, "telangana");
+  await page.locator("#search").fill("Guntur", { timeout: 5_000 });
+  await expect(page.getByRole("button", { name: /retry/i })).toBeVisible({ timeout: 5_000 });
+});
+
+// Problems axe already finds on main, as "rule target". They are real and
+// should be fixed; until then they are listed here so that any NEW problem
+// fails the run. Remove a line once its problem is fixed.
+const KNOWN_AXE = {
+  state: [
+    "color-contrast #near-me-label",
+    "color-contrast .stat.tg:nth-child(1) > .lab",
+    "color-contrast .stat.tg:nth-child(2) > .lab",
+    "color-contrast .stat.tg:nth-child(3) > .lab",
+    "label-content-name-mismatch #brand-home"
+  ],
+  village: [
+    "aria-command-name .leaflet-marker-icon",
+    "color-contrast #near-me-label",
+    "color-contrast .crumb:nth-child(1)",
+    "color-contrast .crumb:nth-child(3)",
+    "color-contrast .crumb:nth-child(5)",
+    "label-content-name-mismatch #brand-home"
+  ]
+};
+
+test.describe("accessibility (axe)", () => {
+  /** @returns {Promise<string[]>} "rule target" for each failing node. */
+  const scan = async (page) => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      // Leaflet's own tile <img>s are not ours to fix.
+      .exclude(".leaflet-tile-pane")
+      .analyze();
+    return violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(" ")}`));
+  };
+
+  test("state page", async ({ page }) => {
+    await openState(page, "telangana");
+    const found = await scan(page);
+    expect(found.filter((f) => !KNOWN_AXE.state.includes(f))).toEqual([]);
+  });
+
+  test("village page", async ({ page }) => {
+    await openState(page, "telangana", "#v=568959");
+    await expect(page.locator("#panel")).toContainText("LGD 568959");
+    const found = await scan(page);
+    expect(found.filter((f) => !KNOWN_AXE.village.includes(f))).toEqual([]);
+  });
+});
