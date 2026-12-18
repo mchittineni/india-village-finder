@@ -93,3 +93,32 @@ jobs:
               }
             done
           done
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-pipeline
+        with:
+          node-version: "24"
+          npm-install: "true"
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Browser tests (Playwright)
+        run: npm run test:e2e
+
+      - name: Upload screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: e2e-results
+          path: test-results/e2e
+          retention-days: 7
