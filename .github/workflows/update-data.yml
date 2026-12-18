@@ -370,10 +370,13 @@ jobs:
           git push -q "$auth" data/farmer-schemes
           echo "🌾 Published $(ls *.json | wc -l) state scheme snapshots to data/farmer-schemes." >> "$GITHUB_STEP_SUMMARY"
 
+  # The only way a refresh starts the four follow-up workflows (they have no
+  # workflow_run trigger, so each runs once). Skipped when the refresh found
+  # nothing new; their own schedules still cover the monthly rebuilds.
   trigger-downstream:
     name: Trigger downstream data workflows
     needs: [aggregate, mandi-prices, farmer-schemes]
-    if: always() && needs.aggregate.result == 'success'
+    if: always() && needs.aggregate.result == 'success' && needs.aggregate.outputs.has-changes == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
