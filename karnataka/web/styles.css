@@ -1081,6 +1081,15 @@ button.nb-retry:hover {
   outline: none;
   border-color: var(--brand, #1f6feb);
 }
+.mp-stale {
+  margin: 4px 0 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 0.86rem;
+}
 .mp-market {
   font-weight: 700;
   font-size: 0.86rem;
