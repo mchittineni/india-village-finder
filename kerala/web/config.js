@@ -110,14 +110,5 @@ window.VF_CONFIG = {
     "name": "Local Government Directory (LGD)",
     "url": "https://lgdirectory.gov.in",
     "mirror": "https://data.gov.in/ (Open Government Data platform)"
-  },
-  "sourceDate": "14Jul2026",
-  "generatedAt": "2026-07-14T17:54:51Z",
-  "counts": {
-    "districts": 14,
-    "mandals": 78,
-    "villages": 1357,
-    "with_pincode": 1357,
-    "with_local_names": 0
   }
 };
