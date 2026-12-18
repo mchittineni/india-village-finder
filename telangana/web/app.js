@@ -3048,6 +3048,7 @@
 
   // ---- mandi prices (Agmarknet daily snapshot, side panel) ---------------
   var mandiData = null; // parsed state snapshot (VF_MANDI caches the fetch)
+  var MANDI_STALE_DAYS = 2; // older snapshots get an "out of date" banner
 
   /**
    * Open the mandi-prices panel, preselecting the Agmarknet district that best
@@ -3067,6 +3068,7 @@
     $("#mp-sub").textContent = t("mandi_loading");
     $("#mp-items").innerHTML = "";
     $("#mp-foot").textContent = "";
+    $("#mp-stale").classList.add("hidden");
     window.VF_MANDI.load(CFG.mandi.url)
       .then(function (data) {
         mandiData = data;
@@ -3125,10 +3127,18 @@
     $("#mp-sub").textContent = district
       ? t("mandi_sub", { district: district })
       : t("all_districts") + " · " + fmt(rows.length);
+    var snapDate = (mandiData.updated || "").slice(0, 10);
+    var age = window.VF_MANDI.ageDays(mandiData.updated);
+    var stale = $("#mp-stale");
+    stale.textContent = t("mandi_stale", { date: snapDate });
+    stale.classList.toggle("hidden", !(age !== null && age > MANDI_STALE_DAYS));
     if (!rows.length) {
       var msg = q
         ? t("mandi_empty")
-        : t("mandi_none_district", { district: lgdDistrict || district || CFG.state });
+        : t("mandi_none_district", {
+            district: lgdDistrict || district || CFG.state,
+            date: snapDate
+          });
       items.appendChild(el("li", "pl-empty", esc(msg)));
     } else {
       var byMarket = {};
@@ -3164,9 +3174,7 @@
             });
         });
     }
-    $("#mp-foot").textContent = t("mandi_updated", {
-      date: (mandiData.updated || "").slice(0, 10)
-    });
+    $("#mp-foot").textContent = t("mandi_updated", { date: snapDate });
   }
 
   /**
