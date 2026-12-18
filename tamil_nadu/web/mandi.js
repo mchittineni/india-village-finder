@@ -12,6 +12,8 @@
                                  LGD district name ("" when nothing plausible —
                                  Agmarknet spells districts its own way, e.g.
                                  LGD "Chittoor" vs Agmarknet "Chittor").
+     ageDays(updated, now)    -> whole days since the snapshot was fetched
+                                 (null when the timestamp is missing/bad).
 
    Price data: Ministry of Agriculture & Farmers Welfare (Agmarknet) via
    data.gov.in (GODL). Prices are ₹ per quintal; not every mandi reports
@@ -175,5 +177,20 @@ window.VF_MANDI = (function () {
     return bestScore >= 5 ? best : "";
   }
 
-  return { load: load, districts: districts, matchDistrict: matchDistrict };
+  /**
+   * Whole days between the snapshot's fetch time and `now`. The feed can go
+   * quiet for weeks when data.gov.in is down, so the panel uses this to warn
+   * that prices are old.
+   * @param {string} updated  ISO timestamp from the snapshot.
+   * @param {number} [now]    Epoch ms (defaults to Date.now()).
+   * @returns {?number} Days (0 or more), or null when `updated` is unusable.
+   */
+  function ageDays(updated, now) {
+    var t = Date.parse(updated || "");
+    if (isNaN(t)) return null;
+    var n = now === undefined ? Date.now() : now;
+    return Math.max(0, Math.floor((n - t) / 86400000));
+  }
+
+  return { load: load, districts: districts, matchDistrict: matchDistrict, ageDays: ageDays };
 })();
