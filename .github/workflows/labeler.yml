@@ -1,7 +1,10 @@
 name: Apply GitHub Labels
 
+# `pull_request` rather than `pull_request_target`: the target trigger stopped
+# starting in this repo (startup_failure since 2026-12-07), and the labeler only
+# needs the PR's changed-file list, not secrets or the base branch's code.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -14,8 +17,13 @@ concurrency:
 
 jobs:
   label:
-    if: github.event_name == 'pull_request_target'
+    # Fork and Dependabot PRs get a read-only token on `pull_request`, so they
+    # cannot be labelled here (Dependabot sets its own labels in dependabot.yml).
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Apply path-based labels
