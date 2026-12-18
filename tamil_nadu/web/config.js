@@ -61,7 +61,7 @@ window.VF_CONFIG = {
       "labelKey": "ov_gw",
       "url": "https://bhuvan-vec1.nrsc.gov.in/bhuvan/wms",
       "wms": {
-        "layers": "gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM",
+        "layers": "gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM,gw:KL_LGEOM",
         "format": "image/png",
         "transparent": true,
         "version": "1.1.1"
@@ -112,14 +112,5 @@ window.VF_CONFIG = {
     "name": "Local Government Directory (LGD)",
     "url": "https://lgdirectory.gov.in",
     "mirror": "https://data.gov.in/ (Open Government Data platform)"
-  },
-  "sourceDate": "25Jun2026",
-  "generatedAt": "2026-06-26T15:10:28Z",
-  "counts": {
-    "districts": 38,
-    "mandals": 317,
-    "villages": 18681,
-    "with_pincode": 18652,
-    "with_local_names": 1516
   }
 };

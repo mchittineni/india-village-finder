@@ -46,8 +46,8 @@
  * @property {("mandal"|"taluk")} [division]  Sub-district term.
  * @property {{url: string}} [source]         Data-source link.
  * @property {Array<{name: string, url: string}>} [siblings]  Other state apps.
- * @property {Object} [counts]       Headline counts.
- * @property {string} [sourceDate]   LGD dump date.
+ * @property {Object} [counts]       Legacy headline counts (meta.json wins).
+ * @property {string} [sourceDate]   Legacy LGD dump date (meta.json wins).
  * @property {CadastreConfig} [cadastre]  Optional land-parcel (cadastral) vector layer.
  */
 /**
@@ -666,8 +666,10 @@
    * @returns {void}
    */
   function setFreshness() {
-    var c = CFG.counts || (meta && meta.counts) || {};
-    var date = CFG.sourceDate || (meta && meta.source_date) || "";
+    // meta.json ships with every data refresh; config.js only changes with
+    // scraper/config.py, so its old date/counts (if any) are just a backup.
+    var c = (meta && meta.counts) || CFG.counts || {};
+    var date = (meta && meta.source_date) || CFG.sourceDate || "";
     $("#freshness").innerHTML =
       esc(t("updated")) +
       " <b>" +
