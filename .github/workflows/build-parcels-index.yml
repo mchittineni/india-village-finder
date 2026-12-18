@@ -1,9 +1,6 @@
 name: Update Parcels Index
 
 on:
-  workflow_run:
-    workflows: ["Update Village Data"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       state:
@@ -11,6 +8,10 @@ on:
         type: choice
         options: [all, andhra_pradesh, telangana, karnataka, tamil_nadu]
         default: all
+      force:
+        description: Rebuild even if the cadastre and village data are unchanged
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,7 +22,6 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -65,8 +65,43 @@ jobs:
         with:
           packages: pmtiles mapbox-vector-tile shapely
 
-      - name: Download cadastral PMTiles
+      - name: Decide whether to rebuild
+        id: decide
         if: steps.filter.outputs.match == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_URL: ${{ matrix.url }}
+          SLUG: ${{ matrix.slug }}
+          FORCE: ${{ github.event.inputs.force || 'false' }}
+        run: |
+          set -euo pipefail
+          # Same idea as mirror-cadastrals.yml: the download is ~1 GB per state,
+          # so skip it when neither the upstream asset nor our inputs moved.
+          rest="${ASSET_URL#https://github.com/}"
+          IFS=/ read -r owner repo _ _ tag name <<< "$rest"
+          up=$(gh api "repos/$owner/$repo/releases/tags/$tag" \
+            --jq ".assets[] | select(.name==\"$name\") | .updated_at")
+          [ -n "$up" ] || { echo "::error::asset $name not found in $tag release"; exit 1; }
+          d="$SLUG/web/data"
+          inputs=$({
+            cat "$d/regions.json" "$d/villages.json" "$d/mandals.geojson" scraper/build_parcels_index.py
+            cat "$d/coords.json" 2>/dev/null || true
+          } | sha256sum | cut -d' ' -f1)
+          stamp=$(jq -cn --arg up "$up" --arg in "$inputs" '{upstream_updated_at: $up, inputs_sha256: $in}')
+          echo "$stamp" > "$d/parcels_source.json"
+          last=$(gh api "repos/${GITHUB_REPOSITORY}/contents/$d/parcels_source.json?ref=data/parcels-index" \
+            -H "Accept: application/vnd.github.raw" 2>/dev/null | jq -c . 2>/dev/null || echo "")
+          echo "now:  $stamp"
+          echo "last: ${last:-none}"
+          if [ "$FORCE" != "true" ] && [ "$last" = "$stamp" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "📇 $SLUG: cadastre and village data unchanged; skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download cadastral PMTiles
+        if: steps.decide.outputs.run == 'true'
         run: |
           mkdir -p scraper/.cache/cadastrals
           curl -fSL --retry 3 -o scraper/.cache/cadastrals/cad.pmtiles "${{ matrix.url }}"
@@ -74,7 +109,7 @@ jobs:
             || { echo "::error::Not a PMTiles archive"; exit 1; }
 
       - name: Build parcels index
-        if: steps.filter.outputs.match == 'true'
+        if: steps.decide.outputs.run == 'true'
         run: |
           python scraper/build_parcels_index.py \
             --slug "${{ matrix.slug }}" \
@@ -82,11 +117,11 @@ jobs:
             --source-layer "${{ matrix.layer }}"
 
       - name: Publish to the data/parcels-index branch
-        if: steps.filter.outputs.match == 'true'
+        if: steps.decide.outputs.run == 'true'
         uses: ./.github/actions/publish-data-branch
         with:
           branch: data/parcels-index
-          files: ${{ matrix.slug }}/web/data/parcels_index.json ${{ matrix.slug }}/web/data/village_points.json
+          files: ${{ matrix.slug }}/web/data/parcels_index.json ${{ matrix.slug }}/web/data/village_points.json ${{ matrix.slug }}/web/data/parcels_source.json
           message: "data: parcels index + village points for ${{ matrix.slug }}"
           summary: "📇 Published ${{ matrix.slug }} parcels index + village points to data/parcels-index."
           token: ${{ github.token }}
