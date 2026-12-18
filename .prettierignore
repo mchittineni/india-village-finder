@@ -1,5 +1,7 @@
 # Dependencies & generated documentation (build artifacts)
 node_modules/
+test-results/
+playwright-report/
 docs/api/
 package-lock.json
 **/.pytest_cache/

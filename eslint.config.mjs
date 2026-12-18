@@ -53,5 +53,11 @@ export default [
       sourceType: "module",
       globals: { ...globals.node }
     }
+  },
+  {
+    // Playwright specs run in Node but pass callbacks to page.evaluate(),
+    // which run in the browser.
+    files: ["tests/e2e/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } }
   }
 ];
