@@ -289,6 +289,38 @@ jobs:
           git push -q "$auth" data/mandi-prices
           echo "🧺 Published $(ls *.json | wc -l) state snapshots to data/mandi-prices." >> "$GITHUB_STEP_SUMMARY"
 
+  datagov-freshness:
+    name: datagov-freshness
+    needs: [build, mandi-prices]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Fail when the data.gov.in snapshot is too old
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_AGE_DAYS: "14"
+        run: |
+          set -euo pipefail
+          # A short data.gov.in outage is a clean skip, but a long one must not
+          # stay green. The village and mandi fetches share the host, so the
+          # mandi snapshot's `updated` stamp is the last time it answered.
+          updated=$(gh api "repos/${GITHUB_REPOSITORY}/contents/andhra_pradesh.json?ref=data/mandi-prices" \
+            -H "Accept: application/vnd.github.raw" | jq -r '.updated // empty')
+          if [ -z "$updated" ]; then
+            echo "::error::No 'updated' stamp in the data/mandi-prices snapshot."
+            exit 1
+          fi
+          age=$(( ( $(date -u +%s) - $(date -u -d "$updated" +%s) ) / 86400 ))
+          echo "Last data.gov.in snapshot: $updated ($age days ago)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$age" -gt "$MAX_AGE_DAYS" ]; then
+            msg="data.gov.in has not been reachable since $updated ($age days, limit $MAX_AGE_DAYS). Village data and mandi prices are stale."
+            echo "::error::$msg"
+            echo "❌ $msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
   farmer-schemes:
     name: farmer-schemes
     runs-on: ubuntu-latest
