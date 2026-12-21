@@ -1,7 +1,7 @@
 # Tamil Nadu Village Finder
 
 Self-contained map app and dataset for **Tamil Nadu** (38 districts · 317 taluks ·
-18,710 villages, LGD refresh of 20Sep2026).
+18,710 villages, LGD refresh of 20Dec2026).
 
 > **Live:** https://mchittineni.github.io/india-village-finder/tamil_nadu/web/
 
