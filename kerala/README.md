@@ -1,7 +1,7 @@
 # Kerala Village Finder
 
 Self-contained map app and dataset for **Kerala** (14 districts · 78 taluks ·
-1,666 villages, LGD refresh of 20Sep2026).
+1,666 villages, LGD refresh of 20Dec2026).
 
 > **Live:** https://mchittineni.github.io/india-village-finder/kerala/web/
 
