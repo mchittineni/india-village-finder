@@ -15,6 +15,10 @@ the JSONs to the dedicated `data/mandi-prices` branch, which the app fetches at 
 raw.githubusercontent.com (CORS-enabled). Rows ship as arrays (see `columns`)
 to keep the payload small; TN alone is ~7k records on a busy day.
 
+The API's ``filters[state]`` is a loose text match ("Andhra Pradesh" also
+returns Uttar / Madhya / Himachal Pradesh rows), so every record's own
+``state`` is checked and other states' rows are dropped before writing.
+
 API key: same DATA_GOV_KEY as the LGD fetch (falls back to the public sample
 key, which caps pages at 10 rows — fine for a smoke test only).
 """
@@ -24,6 +28,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -48,13 +53,26 @@ COLUMNS = [
 ]
 
 
-def fetch_state_prices(state_name: str, session: requests.Session) -> list[list]:
-    """Return today's price rows for one state (server-side filter), as arrays
-    in COLUMNS order. Pagination advances by rows actually returned (the sample
-    key caps pages at 10 rows)."""
+def same_state(a: str | None, b: str | None) -> bool:
+    """True when two state names match, ignoring case, spaces and punctuation
+    ("Andhra Pradesh" == "andhra  pradesh" == "Andhra-Pradesh")."""
+
+    def key(x: str | None) -> str:
+        return re.sub(r"[^a-z]", "", (x or "").lower())
+
+    return bool(key(a)) and key(a) == key(b)
+
+
+def fetch_state_prices(state_name: str, session: requests.Session) -> tuple[list[list], int]:
+    """Return ``(rows, dropped)`` for one state: today's price rows as arrays in
+    COLUMNS order, and how many records the API returned for other states.
+
+    The server-side filter is only a first cut; each record's ``state`` decides.
+    Pagination advances by records received, not rows kept (the sample key caps
+    pages at 10 rows)."""
     key = _api_key()
     rows: list[list] = []
-    offset = 0
+    received = dropped = 0
     total = None
     while True:
         data = _get(
@@ -63,7 +81,7 @@ def fetch_state_prices(state_name: str, session: requests.Session) -> list[list]
                 "api-key": key,
                 "format": "json",
                 "limit": PAGE,
-                "offset": offset,
+                "offset": received,
                 "filters[state]": state_name,
             },
             url=API_URL,
@@ -71,11 +89,15 @@ def fetch_state_prices(state_name: str, session: requests.Session) -> list[list]
         recs = data.get("records") or []
         if total is None:
             total = int(data.get("total") or 0)
-        rows.extend([r.get(c) for c in COLUMNS] for r in recs)
-        if not recs or len(rows) >= total:
+        received += len(recs)
+        for r in recs:
+            if same_state(r.get("state"), state_name):
+                rows.append([r.get(c) for c in COLUMNS])
+            else:
+                dropped += 1
+        if not recs or received >= total:
             break
-        offset += len(recs)
-    return rows
+    return rows, dropped
 
 
 def write_state_json(state: dict, rows: list[list], out_dir: Path) -> Path:
@@ -113,9 +135,14 @@ def main() -> int:
         with requests.Session() as s:
             s.headers["User-Agent"] = USER_AGENT
             for st in states:
-                rows = fetch_state_prices(st["name"], s)
+                rows, dropped = fetch_state_prices(st["name"], s)
                 path = write_state_json(st, rows, args.out)
                 print(f"[mandi] {st['name']}: {len(rows)} rows -> {path}")
+                if dropped:
+                    print(
+                        f"[mandi] {st['name']}: dropped {dropped} rows from other states "
+                        "(the API's state filter is not exact)"
+                    )
     except requests.RequestException as e:
         # Same skip contract as the LGD fetch: scheduled callers treat exit 75
         # as "upstream temporarily down", not a bug.
