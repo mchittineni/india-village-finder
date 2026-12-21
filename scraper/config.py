@@ -343,10 +343,15 @@ FARMER_SCHEMES_URL = (
 # iFMS/urvarak.nic.in drops connections and the Soil Health portal sits behind
 # a WAF (verified 2026-07) — so the app shows the notified reference prices
 # plus links to the official portals instead. Urea MRP is statutory; DAP is
-# the NBS-subsidised market price. Update `season`/prices when the Cabinet
-# notifies new NBS rates (₹41,534 cr Kharif-2026 round: Apr–Sep 2026).
+# the NBS-subsidised market price (fixed at ₹1,350/bag by the Rabi 2026-27
+# special provisions). Update `season`, `valid_until` and the prices when the
+# Cabinet notifies new NBS rates (Rabi 2026-27 round, approved 11 Nov 2026:
+# ₹62,370.02 cr, valid 1 Oct 2026 – 31 Mar 2027). Rates and sources:
+# notes/reference/farm-input-rates.md. scraper/tests/test_farm_inputs.py warns
+# once `valid_until` has passed and fails 30 days later.
 FARM_INPUTS: dict = {
-    "season": "Kharif 2026",
+    "season": "Rabi 2026-27",
+    "valid_until": "2027-03-31",
     "fertilizers": [
         {"name": "Urea (45 kg)", "price": "₹266.50"},
         {"name": "DAP (50 kg)", "price": "₹1,350"},
