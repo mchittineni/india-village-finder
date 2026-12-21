@@ -12,6 +12,17 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ## [Unreleased]
 
+### Fixed
+
+- **The pipeline can no longer wipe a state** (#111). Cached LGD CSVs are now
+  kept per state (`<kind>.<state code>.<YYYY-MM-DD>.csv`), so one state's cache
+  is never built as another's, and the newest date really wins (`25Sep2026`
+  used to sort after `13Dec2026`). An empty answer from data.gov.in fails the
+  run, and every state is checked before any is written: 0 villages, or a drop
+  of more than 10% against the committed build, stops with an error. A new
+  `--force` flag accepts a real drop. Old cache files are ignored; run once
+  without `--offline` to refill the cache.
+
 ### Documentation
 
 - README, contributing guide, PR template, scraper README, state READMEs,
