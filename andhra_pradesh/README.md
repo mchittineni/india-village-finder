@@ -1,7 +1,7 @@
 # Andhra Pradesh Village Finder
 
 Self-contained map app and dataset for **Andhra Pradesh** (28 districts · 688 mandals ·
-17,954 villages, LGD refresh of 20Sep2026).
+17,954 villages, LGD refresh of 20Dec2026).
 
 > **Live:** https://mchittineni.github.io/india-village-finder/andhra_pradesh/web/
 
