@@ -7,7 +7,9 @@ reports seriously.
 Privacy notes for the map app: the **Near me** button reads the browser's
 location only after you allow it, uses it entirely on your device (to find your
 mandal/taluk) and never sends it anywhere. `localStorage` holds only UI
-preferences (language, base map, parcel-layer toggle).
+preferences (language, base map, parcel-layer toggle) and the recently viewed
+village list for each state (LGD code, English name, mandal, opened date).
+That list never leaves the browser.
 
 ## Supported versions
 

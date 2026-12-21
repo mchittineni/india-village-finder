@@ -7,6 +7,7 @@ const { VF_SOIL: SOIL } = loadTemplate("soil.js");
 const { VF_WEATHER: WX } = loadTemplate("weather.js");
 const { VF_MANDI: MANDI } = loadTemplate("mandi.js");
 const { VF_SCHEMES: SCHEMES } = loadTemplate("schemes.js");
+const { VF_RECENT: RECENT } = loadTemplate("recent.js");
 
 /** Every i18n key a helper can emit must have an English string. */
 function assertKnownKey(key) {
@@ -180,6 +181,34 @@ describe("schemes", () => {
 
   it("builds an encoded myScheme link", () => {
     assert.equal(SCHEMES.link({ slug: "a b" }), "https://www.myscheme.gov.in/schemes/a%20b");
+  });
+});
+
+describe("recent villages", () => {
+  it("parses stored JSON and drops rows without an LGD code", () => {
+    assert.equal(RECENT.parse("").length, 0);
+    assert.equal(RECENT.parse("not json").length, 0);
+    assert.equal(RECENT.parse("{}").length, 0);
+    assert.deepEqual(
+      Array.from(
+        RECENT.parse('[{"code":11,"name":"A"},{"name":"no-code"},{"code":11,"name":"dup"}]'),
+        (r) => r.code
+      ),
+      [11]
+    );
+  });
+
+  it("puts a reopened village first and keeps the latest 8", () => {
+    let list = [];
+    for (let code = 1; code <= 9; code++) list = RECENT.remember(list, { code, name: "V" + code });
+    assert.deepEqual(
+      Array.from(list, (r) => r.code),
+      [9, 8, 7, 6, 5, 4, 3, 2]
+    );
+    list = RECENT.remember(list, { code: 5, name: "V5" });
+    assert.equal(list[0].code, 5);
+    assert.equal(list.length, 8);
+    assert.equal(Array.from(list).filter((r) => r.code === 5).length, 1);
   });
 });
 
