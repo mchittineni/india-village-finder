@@ -15,7 +15,9 @@ this feed — the web app no longer shows the rural/urban badge, and local names
 covered by transliteration.)
 
 We fetch per state (server-side filter) with offset pagination and write the same
-four CSVs the pipeline already parses, so downstream code is unchanged.
+four CSVs the pipeline already parses, one set per state, named
+``<kind>.<state code>.<YYYY-MM-DD>.csv``. The state code in the name means a cached
+file is only ever reused for its own state, and the ISO date sorts correctly.
 
 API key: read from $DATA_GOV_KEY; falls back to data.gov.in's public sample key,
 which is heavily rate-limited — register a free key at https://data.gov.in/ and
@@ -44,6 +46,14 @@ PAGE = 1000  # rows per request
 USER_AGENT = "india-village-finder/1.0 (+https://github.com/mchittineni/india-village-finder)"
 
 KINDS = ("districts", "subdistricts", "villages", "pincode_villages")
+CACHE_DATE = "%Y-%m-%d"  # ISO, so file names sort by date
+
+
+class EmptyStateError(RuntimeError):
+    """data.gov.in answered, but with no villages for a state.
+
+    Not an outage (the API worked), so it must fail the run instead of
+    skipping it, and it must never reach the build as an empty dataset."""
 
 
 def _api_key() -> str:
@@ -116,7 +126,12 @@ def fetch_state_records(state_code: int, session: requests.Session) -> list[dict
         if not recs or len(out) >= total:
             break
         offset += len(recs)
-    if total and len(out) < total:
+    if not out:
+        raise EmptyStateError(
+            f"state {state_code}: data.gov.in returned no village records "
+            f"(total={total}); refusing to treat the state as empty"
+        )
+    if len(out) < total:
         raise RuntimeError(
             f"state {state_code}: got {len(out)} of {total} records — "
             f"set a registered DATA_GOV_KEY (the sample key caps pages at 10 rows)"
@@ -124,10 +139,15 @@ def fetch_state_records(state_code: int, session: requests.Session) -> list[dict
     return out
 
 
-def _write_csvs(records: list[dict], raw: Path, date: str) -> dict[str, Path]:
+def cache_name(kind: str, state_code: int, date: str) -> str:
+    """File name of one cached CSV: ``<kind>.<state code>.<YYYY-MM-DD>.csv``."""
+    return f"{kind}.{int(state_code)}.{date}.csv"
+
+
+def _write_csvs(records: list[dict], raw: Path, date: str, state_code: int) -> dict[str, Path]:
     """Derive the four LGD CSVs (districts/subdistricts/villages/pincode_villages)
-    from the flat village records, with headers the pipeline's column detection
-    already understands."""
+    for one state from its flat village records, with headers the pipeline's
+    column detection already understands."""
     districts: dict[tuple, str] = {}
     subdistricts: dict[tuple, str] = {}
     villages: dict[int, dict] = {}  # by village code (dedupe multi-pincode rows)
@@ -144,7 +164,7 @@ def _write_csvs(records: list[dict], raw: Path, date: str) -> dict[str, Path]:
     paths: dict[str, Path] = {}
 
     def dump(kind: str, header: list[str], rows):
-        p = raw / f"{kind}.{date}.csv"
+        p = raw / cache_name(kind, state_code, date)
         with open(p, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             w.writerow(header)
@@ -188,50 +208,80 @@ class DataGovUnavailable(RuntimeError):
     caller can treat it as a skip rather than a hard failure."""
 
 
-def _reuse_csvs(raw: Path, why: str) -> dict[str, Path]:
-    """Reuse the most recent already-written CSVs in ``raw`` — used by ``--offline``
-    and as a fallback when the live API is unreachable but a prior fetch is cached."""
+def _reuse_csvs(raw: Path, why: str, state_code: int) -> dict[str, Path]:
+    """Reuse the most recent cached CSVs for ``state_code`` in ``raw``; used by
+    ``--offline`` and as a fallback when the live API is unreachable.
+
+    Only files carrying this state's code are considered, so one state's data
+    can never be built as another's. Old cache files without a state code in
+    their name are ignored."""
     paths: dict[str, Path] = {}
     for kind in KINDS:
-        found = sorted(raw.glob(f"{kind}.*.csv"))
+        found = sorted(
+            (p for p in raw.glob(f"{kind}.{int(state_code)}.*.csv") if _cache_date(p.name)),
+            key=lambda p: _cache_date(p.name),
+        )
         if found:
             paths[kind] = found[-1]
         elif kind != "pincode_villages":
-            raise RuntimeError(f"{why}: no cached {kind} CSV in {raw}")
-    print(f"[{why}] using {', '.join(p.name for p in paths.values())}")
+            raise RuntimeError(f"{why}: no cached {kind} CSV for state {state_code} in {raw}")
+    print(f"[{why}] state {state_code}: using {', '.join(p.name for p in paths.values())}")
     return paths
 
 
-def fetch_datagov(state_codes, raw: Path, offline: bool = False) -> dict[str, Path]:
-    """Fetch the given states from data.gov.in and write the LGD CSVs into ``raw``.
-    With ``offline=True`` reuse the most recent already-written CSVs instead.
+def _cache_date(name: str) -> dt.date | None:
+    """The date in a cache file name, or None if the name isn't in the current
+    ``<kind>.<state>.<YYYY-MM-DD>.csv`` form."""
+    parts = name.split(".")
+    if len(parts) != 4 or parts[3] != "csv":
+        return None
+    try:
+        return dt.datetime.strptime(parts[2], CACHE_DATE).date()
+    except ValueError:
+        return None
 
-    On a transient upstream failure, fall back to cached CSVs if any exist;
-    otherwise raise :class:`DataGovUnavailable` so the caller can skip this run
-    rather than crash."""
+
+def source_date(paths: dict[str, Path]) -> str:
+    """The LGD dump date of a state's CSVs, as shown on the site and in
+    releases (``20Dec2026``), or ``"unknown"``."""
+    d = _cache_date(paths["villages"].name)
+    return d.strftime("%d%b%Y") if d else "unknown"
+
+
+def fetch_datagov(state_codes, raw: Path, offline: bool = False) -> dict[int, dict[str, Path]]:
+    """Fetch the given states from data.gov.in and write each state's LGD CSVs
+    into ``raw``. With ``offline=True`` reuse each state's most recent cached
+    CSVs instead.
+
+    Returns ``{state code: {kind: path}}``. On a transient upstream failure the
+    remaining states fall back to their own cached CSVs; if a state has none,
+    raise :class:`DataGovUnavailable` so the caller can skip this run rather
+    than crash. An empty answer for a state raises :class:`EmptyStateError`."""
     raw.mkdir(parents=True, exist_ok=True)
     if offline:
-        return _reuse_csvs(raw, "offline")
+        return {sc: _reuse_csvs(raw, "offline", sc) for sc in state_codes}
 
-    date = dt.date.today().strftime("%d%b%Y")
-    records: list[dict] = []
-    try:
-        with requests.Session() as s:
-            s.headers["User-Agent"] = USER_AGENT
-            for sc in state_codes:
-                recs = fetch_state_records(sc, s)
-                print(f"[data.gov.in] state {sc}: {len(recs)} village records")
-                records.extend(recs)
-    except requests.RequestException as e:
-        try:
-            paths = _reuse_csvs(raw, "data.gov.in unreachable, reusing cache")
-        except RuntimeError:
-            raise DataGovUnavailable(
-                f"data.gov.in unreachable and no cached CSVs to fall back on: {e}"
-            ) from e
-        print(f"[data.gov.in] WARNING: live fetch failed ({e}); reused cached CSVs")
-        return paths
-
-    paths = _write_csvs(records, raw, date)
-    print(f"[data.gov.in] wrote {', '.join(p.name for p in paths.values())}")
-    return paths
+    date = dt.date.today().strftime(CACHE_DATE)
+    out: dict[int, dict[str, Path]] = {}
+    down: Exception | None = None
+    with requests.Session() as s:
+        s.headers["User-Agent"] = USER_AGENT
+        for sc in state_codes:
+            if down is None:
+                try:
+                    recs = fetch_state_records(sc, s)
+                except requests.RequestException as e:
+                    down = e  # don't spend more retries on the other states
+                else:
+                    print(f"[data.gov.in] state {sc}: {len(recs)} village records")
+                    out[sc] = _write_csvs(recs, raw, date, sc)
+                    print(f"[data.gov.in] wrote {', '.join(p.name for p in out[sc].values())}")
+                    continue
+            try:
+                out[sc] = _reuse_csvs(raw, "data.gov.in unreachable, reusing cache", sc)
+            except RuntimeError:
+                raise DataGovUnavailable(
+                    f"data.gov.in unreachable and no cached CSVs for state {sc}: {down}"
+                ) from down
+            print(f"[data.gov.in] WARNING: live fetch failed ({down}); reused cached CSVs")
+    return out

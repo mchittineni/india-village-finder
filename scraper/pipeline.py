@@ -20,9 +20,11 @@ Data flow
 ---------
 1. FETCH  the latest LGD (Local Government Directory) village data straight from
    the official Open Government Data platform API (data.gov.in) — no captcha,
-   refreshed ~daily; see scraper/lgd_datagov.py. Four CSVs land in
-   scraper/.cache/raw/.
-2. For EACH state (Andhra Pradesh = 28, Telangana = 36):
+   refreshed ~daily; see scraper/lgd_datagov.py. Four CSVs per state land in
+   scraper/.cache/raw/ as <kind>.<state code>.<YYYY-MM-DD>.csv.
+2. CHECK  every state before writing any: 0 villages, or a drop of more than
+   10% against the committed meta.json, stops the run (exit 1) unless --force.
+3. For EACH state (Andhra Pradesh = 28, Telangana = 36, ...):
      FILTER  rows to that state.
      VERIFY  district/mandal counts against the LIVE LGD portal (non-fatal).
      EMIT    <state>/web/data/{regions,villages,meta}.json
@@ -33,6 +35,7 @@ Run:  python pipeline.py                  (both states, data.gov.in API)
       python pipeline.py --state ap       (only Andhra Pradesh)
       python pipeline.py --offline        (reuse already-fetched raw CSVs)
       python pipeline.py --no-verify      (skip the live LGD cross-check)
+      python pipeline.py --force          (accept a >10% village drop)
 
 A free data.gov.in API key in $DATA_GOV_KEY is required for real runs (the public
 sample key caps responses at 10 rows). Register at https://data.gov.in/.
@@ -66,9 +69,11 @@ from config import (  # shared per-state registry + name seeds + boundary tiles
 try:
     # pyrefly: ignore [missing-import]
     from lgd_datagov import DataGovUnavailable, fetch_datagov
+    from lgd_datagov import source_date as csv_source_date
 except ImportError:
     DataGovUnavailable = Exception  # type: ignore
     fetch_datagov = None  # type: ignore
+    csv_source_date = None  # type: ignore
 
 HERE = Path(__file__).resolve().parent  # scraper/
 ROOT = HERE.parent  # Village Finder/
@@ -643,6 +648,43 @@ def render_web_config(state_code, cfg) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Refuse to publish a state that shrank suspiciously
+# ---------------------------------------------------------------------------
+# LGD does renumber and drop villages in waves (13Jul2026: ~1,600 net changes
+# across four states, a few % per state), so a small drop is normal. A large
+# one almost always means a bad fetch or a wrong cache file.
+MAX_VILLAGE_DROP = 0.10
+
+
+def committed_village_count(cfg) -> int | None:
+    """Village count in the state's committed ``web/data/meta.json``, or None
+    when there is no usable previous build."""
+    meta_path = ROOT / cfg["slug"] / "web" / "data" / "meta.json"
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        return int(meta["counts"]["villages"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def check_village_count(cfg, new: int, old: int | None, force: bool = False) -> str | None:
+    """Return why this state must not be written, or None when it looks safe.
+
+    Zero villages is always refused. A drop of more than ``MAX_VILLAGE_DROP``
+    against the committed build is refused unless ``force`` is set (for a
+    real, confirmed change upstream)."""
+    if new == 0:
+        return f"{cfg['name']}: the source has 0 villages; refusing to overwrite the data"
+    if old and not force and new < old * (1 - MAX_VILLAGE_DROP):
+        return (
+            f"{cfg['name']}: {new:,} villages vs {old:,} committed "
+            f"(-{(old - new) / old:.0%}, limit {MAX_VILLAGE_DROP:.0%}); "
+            "if the drop is real, re-run with --force"
+        )
+    return None
+
+
+# ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(
         description="Build AP/Telangana/Karnataka/Tamil Nadu/Kerala village datasets + web apps"
@@ -650,6 +692,11 @@ def main():
     ap.add_argument("--state", choices=["ap", "tg", "ka", "tn", "kl", "both"], default="both")
     ap.add_argument("--offline", action="store_true", help="reuse already-extracted raw CSVs")
     ap.add_argument("--no-verify", action="store_true", help="skip live LGD cross-check")
+    ap.add_argument(
+        "--force",
+        action="store_true",
+        help=f"write a state even if it lost more than {MAX_VILLAGE_DROP:.0%}% of its villages",
+    )
     args = ap.parse_args()
 
     targets = list(STATES) if args.state == "both" else [ALIAS[args.state]]
@@ -666,15 +713,36 @@ def main():
         # hard failure. A genuine bug would exit 1 as usual.
         print(f"[skip] {e}")
         sys.exit(75)
-    source_date = _source_date(paths)
+    except RuntimeError as e:
+        # No cache for a state, an empty answer, or an incomplete fetch: never
+        # build from it, and fail loudly (exit 1) so a person looks.
+        sys.exit(f"[abort] nothing was written: {e}")
+
+    # Load and check every state before writing any, so a bad state never
+    # leaves the others half-built.
+    loaded, problems = {}, []
+    for sc in targets:
+        cfg = STATES[sc]
+        districts, mandals, villages = load_state(paths[sc], sc)
+        print(
+            f"[filter] {cfg['slug']}: districts={len(districts)} "
+            f"mandals={len(mandals)} villages={len(villages)}"
+        )
+        problem = check_village_count(
+            cfg, len(villages), committed_village_count(cfg), force=args.force
+        )
+        if problem:
+            problems.append(problem)
+        loaded[sc] = (districts, mandals, villages)
+    if problems:
+        for p in problems:
+            print(f"::error::{p}")
+        sys.exit("[abort] nothing was written: " + "; ".join(problems))
 
     for sc in targets:
         cfg = STATES[sc]
+        districts, mandals, villages = loaded[sc]
         print(f"\n=== {cfg['name']} (state {sc}) ===")
-        districts, mandals, villages = load_state(paths, sc)
-        print(
-            f"[filter] districts={len(districts)} mandals={len(mandals)} villages={len(villages)}"
-        )
 
         verify = {"ran": False, "ok": None, "checks": [], "error": "skipped"}
         if not args.no_verify:
@@ -688,16 +756,13 @@ def main():
             if verify["error"]:
                 print(f"    (verification skipped: {verify['error']})")
 
-        meta = build_state(sc, cfg, districts, mandals, villages, source_date, verify)
+        meta = build_state(
+            sc, cfg, districts, mandals, villages, csv_source_date(paths[sc]), verify
+        )
         print(
             f"[done] {cfg['slug']}/  ->  {meta['counts']['villages']} villages, "
             f"{meta['counts']['districts']} districts, {meta['counts']['mandals']} mandals"
         )
-
-
-def _source_date(paths):
-    m = re.search(r"\.(\d{2}[A-Za-z]{3}\d{4})\.csv$", paths["villages"].name)
-    return m.group(1) if m else "unknown"
 
 
 if __name__ == "__main__":
