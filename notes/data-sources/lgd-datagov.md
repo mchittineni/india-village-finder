@@ -17,7 +17,13 @@ verified: 2026-07-13
 - The feed does **not** carry the local-script name column → authoritative
   `names.json` is filled from OSM/override seeds; the neural path covers the
   rest ([[pipeline]]).
-- Outage behavior: retry w/ backoff → cached CSVs → exit 75 skip.
+- Outage behavior: retry w/ backoff → that state's own cached CSVs
+  (`<kind>.<state code>.<YYYY-MM-DD>.csv`) → exit 75 skip.
+- An empty answer (`total: 0`) is **not** an outage: it fails the run. The
+  pipeline also refuses to write a state with 0 villages or a drop of more
+  than 10% vs the committed `meta.json` (`--force` for a real change). Before
+  this (#111), a wrong-state cache or an empty answer could wipe a state and
+  exit 0.
 - Every build cross-checks district/mandal counts against the **live**
   lgdirectory.gov.in and stores the verdict in `meta.json`.
 
