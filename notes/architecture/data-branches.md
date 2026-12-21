@@ -13,7 +13,7 @@ the neural names against it, and the weekly pipeline prunes them).
 
 | Branch                | Content                                | Cadence | Consumed via                           |
 | --------------------- | -------------------------------------- | ------- | -------------------------------------- |
-| `data/mandi-prices`   | Agmarknet price snapshots (per state)  | daily   | app at runtime (raw.githubusercontent) |
+| `data/mandi-prices`   | Agmarknet price snapshots (per state)  | weekly  | app at runtime (raw.githubusercontent) |
 | `data/farmer-schemes` | myScheme scheme snapshots (per state)  | weekly  | app at runtime (raw.githubusercontent) |
 | `data/boundary-tiles` | `boundaries.pmtiles` + bbox indexes    | monthly | Pages deploy + release zips (overlay)  |
 | `data/parcels-index`  | per-state parcel bbox/centroid indexes | on need | Pages deploy + release zips (overlay)  |
@@ -27,4 +27,5 @@ Mechanics:
   composites (`.github/actions/`); absent branches are skipped so first runs
   and forks work.
 - Consequence: overlay-branch updates reach the live site **on the next Pages
-  deploy** (their workflows trigger one); runtime branches are instant.
+  deploy** (the next push to `main`, or a manual `deploy-pages.yml` run); the
+  data workflows don't start one themselves. Runtime branches are instant.

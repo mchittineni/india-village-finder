@@ -53,5 +53,11 @@ Cadastre (all five states): MapLibre GL + PMTiles inside Leaflet, streamed from 
   iOS never zooms), muted text `#64748b` (AA on white), one global
   `:focus-visible` ring, `prefers-reduced-motion` honoured, toast is
   `role="status"`, icons are inline SVG with `aria-hidden`.
+- **Freshness:** the footer's "Updated" date and counts come from
+  `web/data/meta.json` (shipped with every refresh); `CFG.counts` /
+  `CFG.sourceDate` are only a legacy fallback.
+- **Stale mandi prices:** the mandi panel shows an "out of date" banner
+  (`#mp-stale`) when the snapshot is more than `MANDI_STALE_DAYS` (2) days old,
+  using `VF_MANDI.ageDays()`.
 - All user-visible strings go through `t()`: add keys to **all seven** languages
   (`scraper/tests/test_i18n_parity.py` fails otherwise).
