@@ -1,7 +1,7 @@
 # Karnataka Village Finder
 
 Self-contained map app and dataset for **Karnataka** (31 districts · 240 taluks ·
-30,753 villages, LGD refresh of 20Sep2026).
+30,753 villages, LGD refresh of 20Dec2026).
 
 > **Live:** https://mchittineni.github.io/india-village-finder/karnataka/web/
 
