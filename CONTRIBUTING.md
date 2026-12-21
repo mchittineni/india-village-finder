@@ -65,10 +65,11 @@ python3 -m venv .venv
 ### Pull requests
 
 1. Branch off `main` (`feat/…`, `fix/…`, `docs/…`).
-2. Use clear, imperative commit messages with a type prefix: `feat:`, `fix:`,
-   `docs:`, `ci:`, `chore:`.
+2. Use clear, imperative [Conventional Commits](https://www.conventionalcommits.org/)
+   messages with a type prefix and optional scope: `feat:`, `fix:`, `docs:`, `test:`,
+   `ci:`, `build:`, `refactor:`, `style:`, `chore:` (e.g. `fix(web): …`).
 3. Keep changes focused; update docs/tests as needed.
-4. Make sure the **`data-validation`** check passes.
+4. Make sure every CI check passes: **`data-validation`**, `lint`, `js-tests` and `e2e`.
 5. Open a PR using the template. PRs are **auto-labelled** by the paths they touch.
    A maintainer (and/or GitHub Copilot) reviews before merge; `main` is protected,
    so everything lands via a reviewed PR.
@@ -77,7 +78,8 @@ python3 -m venv .venv
 
 Look for [`good first issue`](../../issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 and [`help wanted`](../../issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) labels.
-Ideas: adding a new state, improving village coordinate coverage, a screen-reader pass over the map layers, or a public API.
+Ideas: adding a new state, improving village coordinate coverage, or new features on
+the village detail view.
 
 ## Code of conduct
 

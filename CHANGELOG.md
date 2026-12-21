@@ -12,6 +12,22 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ## [Unreleased]
 
+### Documentation
+
+- README, contributing guide, PR template, scraper README, state READMEs,
+  `CITATION.cff` and the `notes/` architecture pages brought up to date with
+  the December changes: browser tests and the full CI job list, the labeler
+  workflow, the `datagov-freshness` gate, follow-up data workflows dispatched
+  once per refresh, `config.js` built from `config.py` only, the stale-mandi
+  banner, the public API builder, `scripts/serve.py` for local preview, and
+  weekly (not daily) mandi snapshots.
+
+## [1.5.20]; 2026-12-21
+
+Covers v1.5.19 (LGD data refresh of 25Sep2026) and v1.5.20 (LGD data refresh
+of 20Dec2026; counts unchanged at AP 17,954 · TG 11,285 · KA 30,753 · TN 18,710
+· KL 1,666), plus the code changes below.
+
 ### Added
 
 - **Public read-only API** (`/api/v1`): static JSON for every state, district,
@@ -51,6 +67,17 @@ release attaches downloadable datasets; see [Releases][releases].
   `loc_unavailable`, `loc_outside`, `help_title`, `help_1`–`help_3`,
   `vd_tools`, `directions`, `share`, `link_copied`, `map_street`,
   `map_satellite`).
+- **Browser tests** (`tests/e2e/`, Playwright + axe in Chromium) for the main
+  path: open a state, search, open a village, keyboard use, load errors and an
+  accessibility scan. They run in a new `e2e` CI job that uploads screenshots
+  and traces on failure (`npm run test:e2e`).
+- **Stale mandi warning**: the mandi panel shows an "out of date" banner when
+  the snapshot is more than 2 days old (`VF_MANDI.ageDays`).
+- **`datagov-freshness` gate** in `update-data.yml`: the run fails when
+  data.gov.in hasn't answered for more than 14 days, so a long outage can't hide
+  behind clean skips.
+- A test that each `<state>/web/config.js` matches what `scraper/config.py`
+  builds today.
 
 ### Changed
 
@@ -68,12 +95,24 @@ release attaches downloadable datasets; see [Releases][releases].
   icons are inline SVG instead of emoji, and muted text meets AA contrast.
 - Weather, soil and nearby lookups share one loader (`loadInto`) with a single
   loading / tap-to-retry path.
+- `config.js` is built from `scraper/config.py` only; the footer's data date and
+  counts now come from `meta.json`, so a refresh no longer rewrites `config.js`.
+- The four follow-up data workflows (boundary tiles, parcel indexes, cadastral
+  mirror, OSM names) are started once by `update-data.yml`, and only when the
+  refresh found new data; the parcel-index build skips unchanged states.
+- The PR labeler runs on `pull_request` instead of `pull_request_target`.
 
 ### Fixed
 
 - **Blank base map**: CARTO's keyless `light_all` tiles now return an "API key
   required" image, so the map background was empty on the live site. The
   default base map is now OpenStreetMap's standard tiles.
+- **OSM name harvest**: a failing Overpass query for one state no longer wipes
+  every state's names; the workflow restores the last harvest first and has a
+  longer timeout.
+- The `update-data.yml` tests step now fails when pytest fails.
+- The local dev server (`scripts/serve.py`) has a larger listen backlog, so
+  parallel browser tests don't get refused connections.
 
 ### Removed
 
@@ -562,7 +601,8 @@ Source` column recording which. Generated via the shared UI engine
 - Community-health files: Contributing guide, Code of Conduct, Security policy,
   and issue / pull-request templates.
 
-[Unreleased]: https://github.com/mchittineni/india-village-finder/compare/v1.5.18...HEAD
+[Unreleased]: https://github.com/mchittineni/india-village-finder/compare/v1.5.20...HEAD
+[1.5.20]: https://github.com/mchittineni/india-village-finder/compare/v1.5.18...v1.5.20
 [1.5.18]: https://github.com/mchittineni/india-village-finder/compare/v1.5.2...v1.5.18
 [1.5.2]: https://github.com/mchittineni/india-village-finder/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/mchittineni/india-village-finder/compare/v1.5.0...v1.5.1

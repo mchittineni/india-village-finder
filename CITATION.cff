@@ -14,8 +14,8 @@ authors:
 repository-code: "https://github.com/mchittineni/india-village-finder"
 url: "https://mchittineni.github.io/india-village-finder/"
 license: MIT
-version: "1.5.18"
-date-released: "2026-09-20"
+version: "1.5.20"
+date-released: "2026-12-21"
 keywords:
   - india
   - villages
