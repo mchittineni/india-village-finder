@@ -283,7 +283,12 @@ python3 -m venv .venv
 > test, not a full build. For real runs register a free key and export it:
 > `export DATA_GOV_KEY=<your-key>` (in CI it's the `DATA_GOV_KEY` repo secret).
 
-Handy flags: `--state ap|tg|ka|tn|kl|both`, `--offline` (reuse cached CSVs), `--no-verify`.
+Handy flags: `--state ap|tg|ka|tn|kl|both`, `--offline` (reuse each state's cached CSVs),
+`--no-verify`, `--force` (accept a drop of more than 10% of a state's villages).
+
+The pipeline checks every state before it writes any: a state with 0 villages, or one
+that lost more than 10% of its villages since the committed build, stops the run with
+an error and nothing is overwritten. Use `--force` only for a real, confirmed change.
 
 **Preview the website locally:**
 
