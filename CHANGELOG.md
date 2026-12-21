@@ -14,6 +14,11 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **Andhra Pradesh mandi prices came mostly from other states** (#106).
+  data.gov.in's state filter also matched Uttar, Madhya and Himachal Pradesh,
+  so 83% of AP's rows (and districts such as Agra and Indore) were from
+  elsewhere. `fetch_mandi_prices.py` now keeps only records whose own `state`
+  matches and logs how many it dropped.
 - **The pipeline can no longer wipe a state** (#111). Cached LGD CSVs are now
   kept per state (`<kind>.<state code>.<YYYY-MM-DD>.csv`), so one state's cache
   is never built as another's, and the newest date really wins (`25Sep2026`
