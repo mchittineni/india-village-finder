@@ -36,7 +36,8 @@ window.VF_CONFIG = {
     "url": "https://raw.githubusercontent.com/mchittineni/india-village-finder/refs/heads/data/farmer-schemes/andhra_pradesh.json"
   },
   "farm": {
-    "season": "Kharif 2026",
+    "season": "Rabi 2026-27",
+    "valid_until": "2027-03-31",
     "fertilizers": [
       {
         "name": "Urea (45 kg)",
