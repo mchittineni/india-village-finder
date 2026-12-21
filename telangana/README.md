@@ -1,7 +1,7 @@
 # Telangana Village Finder
 
 Self-contained map app and dataset for **Telangana** (33 districts · 617 mandals ·
-11,285 villages, LGD refresh of 20Sep2026).
+11,285 villages, LGD refresh of 20Dec2026).
 
 > **Live:** https://mchittineni.github.io/india-village-finder/telangana/web/
 
