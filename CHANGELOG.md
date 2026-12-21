@@ -14,6 +14,13 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **Fertilizer prices said "Kharif 2026" after that season ended** (#125). The
+  farm-inputs block now shows **Rabi 2026-27** (valid 1 Oct 2026 – 31 Mar 2027),
+  and the rates note carries the new NBS per-kg subsidy (N ₹94.21 · P ₹66.11 ·
+  K ₹2.38 · S ₹10.42, ₹62,370.02 cr) from the 12 Nov 2026 PIB release. DAP stays
+  fixed at ₹1,350 per bag. A new `valid_until` date and test warn when the
+  season ends and fail 30 days later, so the next update isn't missed.
+
 - **Andhra Pradesh mandi prices came mostly from other states** (#106).
   data.gov.in's state filter also matched Uttar, Madhya and Himachal Pradesh,
   so 83% of AP's rows (and districts such as Agra and Indore) were from
