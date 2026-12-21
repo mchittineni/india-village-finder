@@ -135,7 +135,8 @@ code>`); the **Share** tile uses the phone's share sheet (WhatsApp etc.) or copi
   ₹/quintal, grouped by market) for the village's district, from the Government of
   India's daily **Agmarknet** feed. The weekly `update-data.yml` run publishes compact
   per-state snapshots that the app fetches at runtime (the panel shows the snapshot
-  date); a district switcher and commodity search cover the whole state.
+  date, and an "out of date" banner when it is more than 2 days old); a district
+  switcher and commodity search cover the whole state.
 - **Groundwater & soil overlays** optional map layers: **groundwater prospects**
   (Bhuvan/NRSC lithology–geomorphology, classified by well depth & yield) and
   **soil type** (ISRIC SoilGrids WRB class), togglable from the layers control.
@@ -195,11 +196,16 @@ code>`); the **Share** tile uses the phone's share sheet (WhatsApp etc.) or copi
 │   ├── lgd_client.py        #   live LGD client, used to verify the dump
 │   ├── changelog.py         #   writes the "what changed" summary for refresh PRs
 │   ├── release_notes.py     #   release notes + version bump for the auto-release
+│   ├── build_api.py         #   static public JSON API (/api/v1), built on each deploy
+│   ├── translit_review.py   #   Obsidian review queue for native-name fixes
+│   ├── blog_post.py         #   release → dev.to / Medium blog post
 │   ├── translit_cli.mjs     #   transliteration bridge so the CSV uses the UI engine
 │   ├── translit_eval.mjs    #   scores transliteration vs LGD gold (CI guard)
-│   ├── tests/               #   data-validity tests (run on every PR)
+│   ├── tests/               #   pytest suite: data validity, i18n, API, config.js
 │   ├── web_template/        #   single source of truth for the UI (copied per state)
 │   └── requirements*.txt    #   runtime · -dev (pytest) · -translit (offline IndicXlit)
+├── tests/                   # JS tests: web/ (node:test helpers) + e2e/ (Playwright + axe)
+├── scripts/                 # serve.py (local preview with range requests), docs-index.mjs
 └── .github/
     ├── actions/             # local composite actions steps shared by the workflows
     │   ├── setup-pipeline/  #   Python (+ optional Node) toolchain + dependency install
@@ -213,7 +219,8 @@ code>`); the **Share** tile uses the phone's share sheet (WhatsApp etc.) or copi
         ├── build-parcels-index.yml #  rebuilds the village→parcel indexes → data/parcels-index branch
         ├── build-boundary-tiles.yml # monthly boundary vector tiles → data/boundary-tiles branch
         ├── mirror-cadastrals.yml #   mirrors the cadastral tiles to a CORS host (R2)
-        ├── ci.yml               #   runs the data-validity tests on every PR
+        ├── ci.yml               #   every PR: data tests, lint, JS unit + browser tests
+        ├── labeler.yml          #   labels PRs by the paths they touch
         ├── release.yml          #   publishes a versioned Release with downloadable data
         ├── publish-blog.yml     #   each Release → dev.to blog draft (+ Medium via legacy token)
         ├── docs.yml             #   build-checks the API reference on PRs
@@ -281,9 +288,9 @@ Handy flags: `--state ap|tg|ka|tn|kl|both`, `--offline` (reuse cached CSVs), `--
 **Preview the website locally:**
 
 ```bash
-# from the repository root
-python3 -m http.server 8777
-# open http://localhost:8777/
+# from the repository root (supports HTTP range requests for the parcel layer)
+python3 scripts/serve.py
+# open http://localhost:8000/
 ```
 
 ---
@@ -293,8 +300,12 @@ python3 -m http.server 8777
 Data is **never pushed straight to `main`.** Instead:
 
 1. **`update-data.yml`** runs on a schedule **weekly** for village data, **monthly**
-   for map boundaries (or on demand). Once complete, it directly invokes **`regenerate-native-names.yml`** to run neural transliterations and add them to the same PR. A transient data.gov.in outage is retried and,
-   worst case, skipped cleanly rather than opening an empty/failed PR.
+   for map boundaries (or on demand). When the data changed, it calls
+   **`regenerate-native-names.yml`** to add neural transliterations to the same PR and
+   starts the follow-up data workflows (boundary tiles, parcel indexes, cadastral
+   mirror, OSM names) once each. A transient data.gov.in outage is retried and, worst
+   case, skipped cleanly rather than opening an empty/failed PR; if data.gov.in stays
+   unreachable for more than 14 days, the run fails so the outage is noticed.
 2. It rebuilds the data and runs the **test suite**.
 3. It opens a **pull request** whose description is an auto-generated
    [summary of exactly what changed](scraper/changelog.py) (villages added / removed /
@@ -328,8 +339,16 @@ So the commit history doubles as an auditable, reviewed changelog of the data.
 [`scraper/tests/`](scraper/tests/) checks each state's data on every pull request:
 internal consistency (every village → a real mandal → a real district), counts that
 agree across files, unique codes, the live-LGD verification result, the CSV matching
-the JSON, and that the map polygons are valid and join to the data. A failure blocks
-the merge.
+the JSON, that the map polygons are valid and join to the data, that every UI string
+exists in all seven languages, and that each generated `config.js` matches
+`scraper/config.py`.
+
+The web app has two more layers in [`tests/`](tests/): `node:test` unit tests for the
+template's pure helpers (`npm run test:js`) and Playwright browser tests for the main
+path (open a state, search, open a village, keyboard use, load errors and an axe
+accessibility scan; `npm run test:e2e`). CI also checks formatting and lint, and that
+every `<state>/web/` copy matches `scraper/web_template/`. Run all of it locally with
+`npm run check` (plus `npm run test:e2e`). A failure blocks the merge.
 
 ---
 
