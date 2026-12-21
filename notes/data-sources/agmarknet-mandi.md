@@ -14,6 +14,11 @@ verified: 2026-07-13
 - Published weekly (the `mandi-prices` job of `update-data.yml`) to
   `data/mandi-prices` (flat, force-pushed) →
   fetched by the app at runtime ([[data-branches]]).
+- Staleness is surfaced twice: the app's mandi panel shows an "out of date"
+  banner when the snapshot is more than 2 days old, and the
+  `datagov-freshness` job of `update-data.yml` goes red when the snapshot's
+  `updated` stamp is more than 14 days old (data.gov.in has been down too
+  long; the village data shares the host, so it is stale too).
 - **District names differ from LGD** ("Chittor" vs "Chittoor",
   "Dr.B.R.A.Konaseema" vs "Dr. B.R. Ambedkar Konaseema") `mandi.js`
   `matchDistrict()` scores common-prefix + shared ≥5-char tokens, threshold 5.

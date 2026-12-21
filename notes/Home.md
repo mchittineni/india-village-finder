@@ -16,7 +16,7 @@ Start here. Each link is a note in this vault; see [README](README.md) for conve
 ## Data sources (verified dossiers)
 
 - [[lgd-datagov]]: villages/districts/pincodes (the dataset of record)
-- [[agmarknet-mandi]]: daily mandi (APMC) prices
+- [[agmarknet-mandi]]: mandi (APMC) prices (daily feed, weekly snapshot)
 - [[myscheme]]: government schemes for farmers
 - [[soilgrids]]: soil type overlay + per-village soil profile
 - [[bhuvan-wms]]: groundwater-prospects overlay
