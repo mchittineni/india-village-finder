@@ -35,6 +35,46 @@ test("search, open a village, and share its #v= link", async ({ page, errors }) 
   expect(errors).toEqual([]);
 });
 
+test("keyboard search shortcut focuses search, ignores fields, and Escape clears results", async ({
+  page
+}) => {
+  await openState(page, "telangana");
+  const search = page.locator("#search");
+  const hint = page.locator(".search-shortcut");
+
+  await expect(hint).toBeVisible();
+  await expect(search).toHaveAttribute("aria-keyshortcuts", "/");
+  await page.keyboard.press("/");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(hint).toBeHidden();
+
+  await page.evaluate(() => {
+    const input = document.createElement("input");
+    input.id = "shortcut-ignore-input";
+    document.body.append(input);
+    input.focus();
+  });
+  const otherInput = page.locator("#shortcut-ignore-input");
+  await page.keyboard.press("/");
+  await expect(otherInput).toBeFocused();
+  await expect(otherInput).toHaveValue("/");
+  await otherInput.evaluate((input) => input.remove());
+
+  for (const shortcut of ["Control+/", "Alt+/", "Meta+/"]) {
+    await page.keyboard.press(shortcut);
+    await expect(search).not.toBeFocused();
+  }
+
+  await search.fill("Bheempur");
+  await expect(page.locator("#panel button.row", { hasText: "PIN 504312" }).first()).toBeVisible();
+  await expect(hint).toBeHidden();
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(page.locator("#clear-search")).toBeHidden();
+  await expect(page.locator("#panel button.row", { hasText: "PIN 504312" })).toHaveCount(0);
+});
+
 test("keyboard: Tab into the map, open an area with Enter, Tab out", async ({ page }) => {
   test.fail(true, "Known bug #108: focusing an area calls bringToFront() and drops focus");
   await openState(page, "telangana");

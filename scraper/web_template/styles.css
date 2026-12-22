@@ -272,6 +272,36 @@ a {
   border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--brand-soft);
 }
+.search-shortcut {
+  position: absolute;
+  inset-inline-end: 46px;
+  top: 50%;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink-3);
+  background: var(--bg);
+  font:
+    600 13px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  pointer-events: none;
+}
+.search-wrap:focus-within .search-shortcut,
+#search:not(:placeholder-shown) ~ .search-shortcut {
+  display: none;
+}
+@media (hover: none) {
+  .search-shortcut {
+    display: none;
+  }
+}
 #clear-search {
   position: absolute;
   right: 4px;
