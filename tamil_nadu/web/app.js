@@ -3362,8 +3362,22 @@
   function wireSearch() {
     var inp = $("#search"),
       clr = $("#clear-search");
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      var target = e.target;
+      if (target && target.closest && target.closest("input, textarea, select, [contenteditable]"))
+        return;
+      e.preventDefault();
+      inp.focus();
+    });
     inp.addEventListener("focus", function () {
       if (!fuse && villages) buildFuse();
+    });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && inp.value) {
+        e.preventDefault();
+        clr.click();
+      }
     });
     var t2;
     inp.addEventListener("input", function () {
