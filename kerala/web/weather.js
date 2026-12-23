@@ -100,13 +100,16 @@ window.VF_WEATHER = (function () {
 
   /**
    * Turn forecast data into display strings for the agromet panel. Missing
-   * numbers show as "—" (never NaN or a made-up 0), a missing weather code
-   * gives no icon or label, and days with no values at all are left out.
+   * numbers show as "—" (never NaN or a made-up 0), a half-missing temperature
+   * range shows the known extreme with "↑"/"↓" so it cannot read as a negative
+   * number, a missing weather code gives no icon or label, and days with no
+   * values at all are left out. A dry day still has a 0 mm rain string, while
+   * `rain` is null when both rain amount and chance are missing.
    * @param {{current: WeatherNow, days: WeatherDay[]}} wx  Forecast data.
    * @returns {{now: ?{icon: string, key: string, temp: string, humidity: string, wind: string},
    *            days: Array<{date: string, icon: string, key: string, temp: string,
    *                         rain: ?{mm: string, prob: string}}>}}
-   *   `now` is null when the current block has no values; `rain` is null on a dry day.
+   *   `now` is null when the current block has no values.
    */
   function view(wx) {
     var c = (wx && wx.current) || {};
@@ -129,15 +132,23 @@ window.VF_WEATHER = (function () {
       var mm = num(dy.rainMm);
       var prob = num(dy.rainProbPct);
       var dd = describeIf(dy.code);
-      var wet = (mm !== null && mm >= 0.1) || (prob !== null && prob >= 20);
+      var temp =
+        min === null && max === null
+          ? "—"
+          : min === null
+            ? "↑ " + whole(max) + "°C"
+            : max === null
+              ? "↓ " + whole(min) + "°C"
+              : whole(min) + "–" + whole(max) + "°C";
       days.push({
         date: dy.date,
         icon: dd.icon,
         key: dd.key,
-        temp: min === null && max === null ? "—" : whole(min) + "–" + whole(max) + "°C",
-        rain: wet
-          ? { mm: mm === null ? "—" : String(Math.round(mm * 10) / 10), prob: whole(prob) }
-          : null
+        temp: temp,
+        rain:
+          mm === null && prob === null
+            ? null
+            : { mm: mm === null ? "—" : String(Math.round(mm * 10) / 10), prob: whole(prob) }
       });
     });
     return { now: now, days: days };
