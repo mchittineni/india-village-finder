@@ -71,6 +71,21 @@ describe("soil helpers", () => {
     assert.equal(SOIL.noteKey(null, null), "soil_note_ok");
   });
 
+  it("keeps the pH label and nutrient note in agreement at every threshold", () => {
+    const expected = [
+      [5.4, "soil_ph_acidic", "soil_note_acid"],
+      [5.5, "soil_ph_acidic", "soil_note_acid"],
+      [5.9, "soil_ph_acidic", "soil_note_acid"],
+      [6.0, "soil_ph_neutral", "soil_note_ok"],
+      [7.5, "soil_ph_neutral", "soil_note_ok"],
+      [7.6, "soil_ph_alkaline", "soil_note_alk"]
+    ];
+    for (const [ph, label, note] of expected) {
+      assert.equal(SOIL.phClass(ph), label, "label at pH " + ph);
+      assert.equal(SOIL.noteKey(ph, 0), note, "note at pH " + ph);
+    }
+  });
+
   it("maps WRB groups to Indian common names", () => {
     assert.equal(SOIL.groupKey("Vertisols"), "soil_grp_black");
     assert.equal(SOIL.groupKey("Luvisols"), "soil_grp_red");
