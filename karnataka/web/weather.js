@@ -6,6 +6,9 @@
    Exposes window.VF_WEATHER.fetch(lat, lng) -> Promise resolving to:
      { current: { tempC, humidityPct, precipMm, windKmh, code },
        days: [{ date, minC, maxC, rainMm, rainProbPct, code }...] }
+   Any of those values can be missing (null/undefined) if the reply leaves
+   it out; view(wx) turns the data into display strings with "—" for those.
+   A reply with nothing usable rejects, like a failed request.
 
    Results are cached per ~1 km grid cell for the session, so re-opening the
    same village (or a neighbouring one) doesn't refetch.
@@ -58,6 +61,89 @@ window.VF_WEATHER = (function () {
   }
 
   /**
+   * A reply value as a number, or null when the reply left it out.
+   * @param {*} v  Raw value (Open-Meteo sends null for a missing one).
+   * @returns {?number} The finite number, or null.
+   */
+  function num(v) {
+    return typeof v === "number" && isFinite(v) ? v : null;
+  }
+
+  /**
+   * Whether a reply value is there.
+   * @param {*} v  Raw value.
+   * @returns {boolean} True for a finite number.
+   */
+  function present(v) {
+    return num(v) !== null;
+  }
+
+  /**
+   * A value rounded for display, or "—" when it is missing.
+   * @param {*} v  Raw value.
+   * @returns {string} Rounded number, or "—".
+   */
+  function whole(v) {
+    var n = num(v);
+    return n === null ? "—" : String(Math.round(n));
+  }
+
+  /**
+   * Label bucket and icon for a weather code, or none when the code is missing.
+   * @param {*} code  Raw WMO weather code.
+   * @returns {{key: string, icon: string}} Label bucket and emoji ("" when missing).
+   */
+  function describeIf(code) {
+    var n = num(code);
+    return n === null ? { key: "", icon: "" } : describe(n);
+  }
+
+  /**
+   * Turn forecast data into display strings for the agromet panel. Missing
+   * numbers show as "—" (never NaN or a made-up 0), a missing weather code
+   * gives no icon or label, and days with no values at all are left out.
+   * @param {{current: WeatherNow, days: WeatherDay[]}} wx  Forecast data.
+   * @returns {{now: ?{icon: string, key: string, temp: string, humidity: string, wind: string},
+   *            days: Array<{date: string, icon: string, key: string, temp: string,
+   *                         rain: ?{mm: string, prob: string}}>}}
+   *   `now` is null when the current block has no values; `rain` is null on a dry day.
+   */
+  function view(wx) {
+    var c = (wx && wx.current) || {};
+    var now = null;
+    if ([c.tempC, c.humidityPct, c.windKmh, c.code].some(present)) {
+      var nd = describeIf(c.code);
+      now = {
+        icon: nd.icon,
+        key: nd.key,
+        temp: num(c.tempC) === null ? "—" : whole(c.tempC) + "°C",
+        humidity: whole(c.humidityPct),
+        wind: whole(c.windKmh)
+      };
+    }
+    var days = [];
+    ((wx && wx.days) || []).forEach(function (dy) {
+      if (![dy.minC, dy.maxC, dy.rainMm, dy.rainProbPct, dy.code].some(present)) return;
+      var min = num(dy.minC);
+      var max = num(dy.maxC);
+      var mm = num(dy.rainMm);
+      var prob = num(dy.rainProbPct);
+      var dd = describeIf(dy.code);
+      var wet = (mm !== null && mm >= 0.1) || (prob !== null && prob >= 20);
+      days.push({
+        date: dy.date,
+        icon: dd.icon,
+        key: dd.key,
+        temp: min === null && max === null ? "—" : whole(min) + "–" + whole(max) + "°C",
+        rain: wet
+          ? { mm: mm === null ? "—" : String(Math.round(mm * 10) / 10), prob: whole(prob) }
+          : null
+      });
+    });
+    return { now: now, days: days };
+  }
+
+  /**
    * Fetch current conditions + 7-day daily forecast for a point (cached).
    * @param {number} lat  Latitude.
    * @param {number} lng  Longitude.
@@ -105,6 +191,11 @@ window.VF_WEATHER = (function () {
           days: days
         };
       })
+      .then(function (wx) {
+        var v = view(wx);
+        if (!v.now && !v.days.length) throw new Error("No weather values in the reply");
+        return wx;
+      })
       .catch(function (e) {
         delete cache[key]; // don't cache failures — allow retry
         throw e;
@@ -112,5 +203,5 @@ window.VF_WEATHER = (function () {
     return cache[key];
   }
 
-  return { fetch: fetchWeather, describe: describe };
+  return { fetch: fetchWeather, describe: describe, view: view };
 })();

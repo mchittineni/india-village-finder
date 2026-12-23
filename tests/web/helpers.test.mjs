@@ -115,6 +115,115 @@ describe("weather.describe", () => {
   });
 });
 
+describe("weather replies with missing values", () => {
+  /** Load weather.js with a fetch that answers every request with `reply`, counting calls. */
+  function withReply(reply) {
+    const calls = [];
+    const fetch = (url) => {
+      calls.push(url);
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(reply) });
+    };
+    return { WX: loadTemplate("weather.js", { fetch }).VF_WEATHER, calls };
+  }
+
+  /** The view as plain objects (the sandbox's objects have their own prototypes). */
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+
+  it("rejects a reply with an empty current block and only null days, and does not cache it", async () => {
+    const { WX, calls } = withReply({
+      current: {},
+      daily: {
+        time: ["2026-12-22", "2026-12-23"],
+        temperature_2m_max: [null, null],
+        temperature_2m_min: [null, null],
+        precipitation_sum: [null, null],
+        precipitation_probability_max: [null, null],
+        weather_code: [null, null]
+      }
+    });
+    await assert.rejects(WX.fetch(17.4, 78.5));
+    await assert.rejects(WX.fetch(17.4, 78.5));
+    assert.equal(calls.length, 2, "a failed reply is fetched again on retry");
+  });
+
+  it("rejects an empty reply", async () => {
+    const { WX } = withReply({});
+    await assert.rejects(WX.fetch(17.4, 78.5));
+  });
+
+  it("shows a dash for missing numbers and no icon or label without a weather code", async () => {
+    const { WX } = withReply({
+      current: { temperature_2m: 31.6, relative_humidity_2m: null, wind_speed_10m: null },
+      daily: {
+        time: ["2026-12-22", "2026-12-23", "2026-12-24"],
+        temperature_2m_max: [33.2, null, null],
+        temperature_2m_min: [null, null, null],
+        precipitation_sum: [null, null, null],
+        precipitation_probability_max: [40, null, null],
+        weather_code: [null, 61, null]
+      }
+    });
+    const v = plain(WX.view(await WX.fetch(17.4, 78.5)));
+
+    assert.deepEqual(v.now, { icon: "", key: "", temp: "32°C", humidity: "—", wind: "—" });
+    assert.equal(v.days.length, 2, "a day with no values at all is left out");
+    assert.deepEqual(v.days[0], {
+      date: "2026-12-22",
+      icon: "",
+      key: "",
+      temp: "—–33°C",
+      rain: { mm: "—", prob: "40" }
+    });
+    assert.deepEqual(v.days[1], {
+      date: "2026-12-23",
+      icon: WX.describe(61).icon,
+      key: "wx_rain",
+      temp: "—",
+      rain: null
+    });
+    assert.doesNotMatch(JSON.stringify(v), /NaN|undefined|\{n\}|(^|[^0-9.])0°C/);
+  });
+
+  it("leaves out the current conditions when the reply has none, but keeps the days", async () => {
+    const { WX } = withReply({
+      daily: {
+        time: ["2026-12-22"],
+        temperature_2m_max: [30],
+        temperature_2m_min: [21],
+        precipitation_sum: [0],
+        precipitation_probability_max: [10],
+        weather_code: [0]
+      }
+    });
+    const v = plain(WX.view(await WX.fetch(17.4, 78.5)));
+    assert.equal(v.now, null);
+    assert.deepEqual(v.days, [
+      { date: "2026-12-22", icon: "☀️", key: "wx_clear", temp: "21–30°C", rain: null }
+    ]);
+  });
+
+  it("keeps full replies as before", () => {
+    const { WX } = withReply({});
+    const v = plain(
+      WX.view({
+        current: { tempC: 28.4, humidityPct: 61, precipMm: 0, windKmh: 9.6, code: 2 },
+        days: [
+          { date: "2026-12-22", minC: 20.6, maxC: 31.2, rainMm: 4.26, rainProbPct: 70, code: 63 }
+        ]
+      })
+    );
+    assert.deepEqual(v.now, {
+      icon: "🌤️",
+      key: "wx_cloudy",
+      temp: "28°C",
+      humidity: "61",
+      wind: "10"
+    });
+    assert.deepEqual(v.days[0].rain, { mm: "4.3", prob: "70" });
+    assert.equal(v.days[0].temp, "21–31°C");
+  });
+});
+
 describe("mandi.matchDistrict", () => {
   const data = {
     byDistrict: {
