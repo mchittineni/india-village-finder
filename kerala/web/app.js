@@ -2924,24 +2924,22 @@
    */
   function renderWeather(box, wx) {
     box.innerHTML = "";
-    var cur = wx.current || {};
-    var desc = window.VF_WEATHER.describe(cur.code || 0);
-    var now = el("div", "wx-now");
-    now.innerHTML =
-      '<span class="wx-day-icon">' +
-      desc.icon +
-      "</span>" +
-      '<span class="wx-now-temp">' +
-      Math.round(cur.tempC) +
-      "°C</span>" +
-      '<span class="wx-now-desc">' +
-      esc(t(desc.key)) +
-      "<br>" +
-      esc(t("wx_humidity", { n: cur.humidityPct })) +
-      " · " +
-      esc(t("wx_wind", { n: Math.round(cur.windKmh) })) +
-      "</span>";
-    box.appendChild(now);
+    var v = window.VF_WEATHER.view(wx);
+    if (v.now) {
+      var now = el("div", "wx-now");
+      now.innerHTML =
+        (v.now.icon ? '<span class="wx-day-icon">' + v.now.icon + "</span>" : "") +
+        '<span class="wx-now-temp">' +
+        esc(v.now.temp) +
+        "</span>" +
+        '<span class="wx-now-desc">' +
+        (v.now.key ? esc(t(v.now.key)) + "<br>" : "") +
+        esc(t("wx_humidity", { n: v.now.humidity })) +
+        " · " +
+        esc(t("wx_wind", { n: v.now.wind })) +
+        "</span>";
+      box.appendChild(now);
+    }
     var days = el("div", "wx-days");
     var dayFmt = null;
     try {
@@ -2949,31 +2947,26 @@
     } catch (e) {
       /* fall back to the ISO date below */
     }
-    (wx.days || []).forEach(function (dy) {
-      var dd = window.VF_WEATHER.describe(dy.code || 0);
+    v.days.forEach(function (dy) {
       var name = dayFmt ? dayFmt.format(new Date(dy.date + "T12:00:00")) : dy.date.slice(5);
-      var rain =
-        dy.rainMm >= 0.1 || dy.rainProbPct >= 20
-          ? esc(t("wx_mm", { n: Math.round(dy.rainMm * 10) / 10 })) +
-            " · " +
-            (dy.rainProbPct || 0) +
-            "%"
-          : "—";
+      var rain = dy.rain
+        ? (dy.rain.mm === "—" ? "—" : esc(t("wx_mm", { n: dy.rain.mm }))) +
+          " · " +
+          (dy.rain.prob === "—" ? "—" : dy.rain.prob + "%")
+        : "—";
       var row = el("div", "wx-day");
       row.innerHTML =
         '<span class="wx-day-name">' +
         esc(name) +
         "</span>" +
-        '<span class="wx-day-icon" title="' +
-        esc(t(dd.key)) +
-        '">' +
-        dd.icon +
+        '<span class="wx-day-icon"' +
+        (dy.key ? ' title="' + esc(t(dy.key)) + '"' : "") +
+        ">" +
+        dy.icon +
         "</span>" +
         '<span class="wx-day-temp">' +
-        Math.round(dy.minC) +
-        "–" +
-        Math.round(dy.maxC) +
-        "°C</span>" +
+        esc(dy.temp) +
+        "</span>" +
         '<span class="wx-day-rain">' +
         rain +
         "</span>";

@@ -14,6 +14,12 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **The weather panel showed "NaN°C", "0–0°C" and a sunny icon for missing
+  values** (#176). Any number the forecast leaves out now shows as "—", a
+  missing weather code gives no icon or label, and a reply with no current
+  conditions and no usable day shows the usual "Couldn't load — tap to retry"
+  instead of an invented clear day.
+
 - **Fertilizer prices said "Kharif 2026" after that season ended** (#125). The
   farm-inputs block now shows **Rabi 2026-27** (valid 1 Oct 2026 – 31 Mar 2027),
   and the rates note carries the new NBS per-kg subsidy (N ₹94.21 · P ₹66.11 ·
