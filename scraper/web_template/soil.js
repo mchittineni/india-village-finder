@@ -153,10 +153,11 @@ window.VF_SOIL = (function () {
    * micronutrient gap in Indian soils), acidic soil fixes phosphorus, and
    * very sandy soil leaches nitrogen/potash between split doses.
    *
-   * Acidic means pH < 6.0 here, matching `phClass` and the Soil Health Card
-   * guidance from the Indian Department of Agriculture & Farmers Welfare
-   * (https://soilhealth.dac.gov.in/): below 6.0 phosphorus fixation and
-   * liming advice apply, so the label and the note must use the same limit.
+   * Acidic means pH < 6.0 here, matching `phClass`. The 6.0 lower limit
+   * follows the Methods Manual: Soil Testing in India (Department of
+   * Agriculture & Cooperation, January 2011), p. 78: "Crop yields are
+   * normally high in soils with pH values between 6.0 and 7.5."
+   * https://web.archive.org/web/20130318025432/http://agricoop.nic.in/dacdivision/MMSOIL280311.pdf
    * @param {?number} ph  Topsoil pH.
    * @param {?number} sandPct  Sand, %.
    * @returns {string} i18n key (soil_note_*).
