@@ -186,7 +186,7 @@ describe("weather replies with missing values", () => {
       date: "2026-12-22",
       icon: "",
       key: "",
-      temp: "—–33°C",
+      temp: "↑ 33°C",
       rain: { mm: "—", prob: "40" }
     });
     assert.deepEqual(v.days[1], {
@@ -213,8 +213,53 @@ describe("weather replies with missing values", () => {
     const v = plain(WX.view(await WX.fetch(17.4, 78.5)));
     assert.equal(v.now, null);
     assert.deepEqual(v.days, [
-      { date: "2026-12-22", icon: "☀️", key: "wx_clear", temp: "21–30°C", rain: null }
+      {
+        date: "2026-12-22",
+        icon: "☀️",
+        key: "wx_clear",
+        temp: "21–30°C",
+        rain: { mm: "0", prob: "10" }
+      }
     ]);
+  });
+
+  it("shows an arrow when only one temperature is known, never a doubled dash", () => {
+    const { WX } = withReply({});
+    const v = plain(
+      WX.view({
+        days: [
+          { date: "2026-12-22", minC: null, maxC: 33.2, code: 0 },
+          { date: "2026-12-23", minC: 21, maxC: null, code: 0 },
+          { date: "2026-12-24", minC: null, maxC: null, code: 0 },
+          { date: "2026-12-25", minC: 21.4, maxC: 33.2, code: 0 }
+        ]
+      })
+    );
+    assert.deepEqual(
+      v.days.map((d) => d.temp),
+      ["↑ 33°C", "↓ 21°C", "—", "21–33°C"]
+    );
+    assert.doesNotMatch(JSON.stringify(v), /—–|–—/);
+  });
+
+  it("shows a dry day as 0 mm but leaves missing rain as a dash", () => {
+    const { WX } = withReply({});
+    const v = plain(
+      WX.view({
+        days: [
+          { date: "2026-12-22", rainMm: 0, rainProbPct: 5, code: 0 },
+          { date: "2026-12-23", rainMm: null, rainProbPct: null, code: 0 },
+          { date: "2026-12-24", rainMm: 4.26, rainProbPct: 70, code: 63 }
+        ]
+      })
+    );
+    assert.deepEqual(v.days[0].rain, { mm: "0", prob: "5" });
+    assert.equal(v.days[1].rain, null);
+    assert.deepEqual(v.days[2].rain, { mm: "4.3", prob: "70" });
+    assert.equal(I18N.t("en", "wx_mm", { n: v.days[0].rain.mm }), "0 mm");
+    for (const lang of I18N.LANGS) {
+      assert.ok(I18N.t(lang.code, "wx_mm", { n: v.days[0].rain.mm }).includes("0"), lang.code);
+    }
   });
 
   it("keeps full replies as before", () => {
