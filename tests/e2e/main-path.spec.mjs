@@ -75,6 +75,49 @@ test("keyboard search shortcut focuses search, ignores fields, and Escape clears
   await expect(page.locator("#panel button.row", { hasText: "PIN 504312" })).toHaveCount(0);
 });
 
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 }
+]) {
+  test(`search shortcut expands the collapsed panel at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openState(page, "telangana");
+    await page.locator("#collapse-btn").click();
+    await expect(page.locator("#app")).toHaveClass(/collapsed/);
+
+    await page.keyboard.press("/");
+    await expect(page.locator("#app")).not.toHaveClass(/collapsed/);
+    await expect(page.locator("#search")).toBeFocused();
+    await page.locator("#search").fill("Bheempur");
+    await expect(
+      page.locator("#panel button.row", { hasText: "PIN 504312" }).first()
+    ).toBeVisible();
+  });
+}
+
+test("search badge leaves room for English and Urdu placeholders", async ({ page }) => {
+  await openState(page, "telangana");
+  for (const [language, direction] of [
+    ["en", "ltr"],
+    ["ur", "rtl"]
+  ]) {
+    await page.locator("#lang-select").selectOption(language);
+    await expect(page.locator("#sidebar")).toHaveAttribute("dir", direction);
+    const badge = page.locator(".search-shortcut");
+    await expect(badge).toBeVisible();
+    const space = await badge.evaluate((el) => {
+      const input = document.querySelector("#search");
+      const badgeRect = el.getBoundingClientRect();
+      const inputRect = input.getBoundingClientRect();
+      const style = getComputedStyle(input);
+      return style.direction === "rtl"
+        ? inputRect.left + parseFloat(style.paddingLeft) - badgeRect.right
+        : badgeRect.left - (inputRect.right - parseFloat(style.paddingRight));
+    });
+    expect(space).toBeGreaterThanOrEqual(0);
+  }
+});
+
 test("keyboard: Tab into the map, open an area with Enter, Tab out", async ({ page }) => {
   test.fail(true, "Known bug #108: focusing an area calls bringToFront() and drops focus");
   await openState(page, "telangana");
