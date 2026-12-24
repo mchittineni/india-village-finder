@@ -274,7 +274,7 @@ a {
 }
 .search-shortcut {
   position: absolute;
-  inset-inline-end: 46px;
+  inset-inline-end: 12px;
   top: 50%;
   display: grid;
   width: 24px;

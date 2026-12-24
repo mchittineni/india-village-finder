@@ -3368,6 +3368,7 @@
       if (target && target.closest && target.closest("input, textarea, select, [contenteditable]"))
         return;
       e.preventDefault();
+      if ($("#app").classList.contains("collapsed")) setCollapsed(false);
       inp.focus();
     });
     inp.addEventListener("focus", function () {

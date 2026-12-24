@@ -12,6 +12,10 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ## [Unreleased]
 
+### Added
+
+- Press `/` to focus search and reopen the side panel when it is collapsed.
+
 ### Fixed
 
 - **The soil panel called pH 5.5–5.9 "acidic" but showed no acidic-soil
