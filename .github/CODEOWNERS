@@ -1,5 +1,5 @@
-# Code owners — a review from an owner is required before anything merges to main.
-# (Enable "Require review from Code Owners" in branch protection for this to gate.)
+# Code owners are asked to review pull requests automatically. A review is not
+# required to merge, because "Require review from Code Owners" is off.
 
 *                  @mchittineni
 
