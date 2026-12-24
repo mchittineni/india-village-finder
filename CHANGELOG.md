@@ -14,6 +14,11 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **The soil panel called pH 5.5–5.9 "acidic" but showed no acidic-soil
+  advice** (#177). The acidic note now uses the same pH < 6.0 limit as the
+  label, so both agree; the limit is cited from the Methods Manual: Soil
+  Testing in India (2011), p. 78.
+
 - **The weather panel showed "NaN°C", "0–0°C" and a sunny icon for missing
   values** (#176). Any number the forecast leaves out now shows as "—", a
   missing weather code gives no icon or label, and a reply with no current

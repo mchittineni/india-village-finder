@@ -152,13 +152,19 @@ window.VF_SOIL = (function () {
    * alkaline soil depresses zinc/iron availability (Zn is the most common
    * micronutrient gap in Indian soils), acidic soil fixes phosphorus, and
    * very sandy soil leaches nitrogen/potash between split doses.
+   *
+   * Acidic means pH < 6.0 here, matching `phClass`. The 6.0 lower limit
+   * follows the Methods Manual: Soil Testing in India (Department of
+   * Agriculture & Cooperation, January 2011), p. 78: "Crop yields are
+   * normally high in soils with pH values between 6.0 and 7.5."
+   * https://web.archive.org/web/20130318025432/http://agricoop.nic.in/dacdivision/MMSOIL280311.pdf
    * @param {?number} ph  Topsoil pH.
    * @param {?number} sandPct  Sand, %.
    * @returns {string} i18n key (soil_note_*).
    */
   function noteKey(ph, sandPct) {
     if (ph != null && ph > 7.5) return "soil_note_alk";
-    if (ph != null && ph < 5.5) return "soil_note_acid";
+    if (ph != null && ph < 6.0) return "soil_note_acid";
     if (sandPct != null && sandPct >= 65) return "soil_note_sandy";
     return "soil_note_ok";
   }
