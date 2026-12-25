@@ -3375,7 +3375,7 @@
       if (!fuse && villages) buildFuse();
     });
     inp.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && inp.value) {
+      if (e.key === "Escape" && !e.isComposing && inp.value) {
         e.preventDefault();
         clr.click();
       }
