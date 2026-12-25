@@ -590,6 +590,7 @@ def _build_web(state_code, cfg, web: Path):
         "mandi.js",
         "schemes.js",
         "soil.js",
+        "recent.js",
     ):
         src = TEMPLATE / fname
         if src.exists():

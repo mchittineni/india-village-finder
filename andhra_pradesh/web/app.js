@@ -515,6 +515,12 @@
       // If user drilled into a mandal while Stage 2 was in-flight, populate its village list
       if (view.level === "mandal" && view.m) {
         renderMandalPanel(view.m);
+      } else if (
+        view.level === "state" &&
+        !($("#search") && $("#search").value.trim().length >= 2)
+      ) {
+        // Village names for "Recently viewed" need villages.json (vname / villageByCode).
+        renderStatePanel();
       }
     } catch (e) {
       console.warn("Background data load encountered an issue:", e);
@@ -2195,6 +2201,107 @@
     announce(describeView());
   }
 
+  // ---- recently viewed -------------------------------------------------
+  /**
+   * Per-state localStorage key for the recently viewed list.
+   * @returns {string}
+   */
+  function recentKey() {
+    return "vf_recent_" + (CFG.slug || "state");
+  }
+  /**
+   * Read the recently viewed list. Empty when storage is blocked or VF_RECENT is missing.
+   * @returns {Array<{code: number, name: string, mandal: string, opened: string}>}
+   */
+  function loadRecent() {
+    if (!window.VF_RECENT) return [];
+    try {
+      return VF_RECENT.parse(localStorage.getItem(recentKey()));
+    } catch (e) {
+      return [];
+    }
+  }
+  /**
+   * Persist the recently viewed list. No-op when storage is blocked.
+   * @param {Array} list  List from VF_RECENT.remember / parse.
+   * @returns {void}
+   */
+  function saveRecent(list) {
+    try {
+      localStorage.setItem(recentKey(), JSON.stringify(list));
+    } catch (e) {}
+  }
+  /**
+   * Record a village open at the front of this state's recent list.
+   * @param {VillageRow} row  The village record.
+   * @param {Mandal} m  Its mandal/taluk.
+   * @returns {void}
+   */
+  function recordRecent(row, m) {
+    if (!window.VF_RECENT || !row) return;
+    saveRecent(
+      VF_RECENT.remember(loadRecent(), {
+        code: row[2],
+        name: row[0],
+        mandal: m ? m.n : "",
+        opened: new Date().toISOString()
+      })
+    );
+  }
+  /**
+   * Drop this state's recently viewed list and redraw the state panel.
+   * @returns {void}
+   */
+  function clearRecent() {
+    try {
+      localStorage.removeItem(recentKey());
+    } catch (e) {}
+    renderStatePanel();
+  }
+  /**
+   * Open a recently viewed village by LGD code, same path as a #v= deep link.
+   * @param {number} code  LGD village code.
+   * @returns {void}
+   */
+  function openRecent(code) {
+    var row = villageByCode[code] || villageByCode[+code];
+    if (!row) return;
+    var m = regions.mandals[row[1]];
+    if (m) selectMandal(m, row[2]);
+  }
+  /**
+   * Append the "Recently viewed" list to the state panel, if any villages are stored.
+   * Names are resolved at render time so they follow the current language.
+   * @param {HTMLElement} panel  The sidebar panel.
+   * @returns {void}
+   */
+  function appendRecent(panel) {
+    var items = loadRecent();
+    if (!items.length) return;
+    var head = el("div", "recent-head");
+    head.appendChild(sectionLabel(t("recent_title")));
+    var clr = el("button", "recent-clear", esc(t("clear")));
+    clr.type = "button";
+    clr.setAttribute("aria-label", t("recent_clear_aria"));
+    clr.onclick = clearRecent;
+    head.appendChild(clr);
+    panel.appendChild(head);
+    var list = el("div", "list");
+    items.forEach(function (item) {
+      var row = villageByCode[item.code];
+      var m = row ? regions.mandals[row[1]] : null;
+      var d = m ? regions.districts[m.d] : null;
+      var name = row ? vname(row) : nm(item.name);
+      var meta = m && d ? rmand(m) + " · " + rdist(d) : item.mandal;
+      var r = rowEl(name, meta, null, false, row ? row[0] : item.name);
+      r.onclick = function () {
+        openRecent(item.code);
+      };
+      list.appendChild(r);
+    });
+    panel.appendChild(list);
+  }
+
   // ---- panels ----------------------------------------------------------
   /**
    * Render the state-level sidebar panel: headline stats and the A→Z district list.
@@ -2221,6 +2328,8 @@
     grid.appendChild(stat(fmt(c.mandals.length), tdivs()));
     grid.appendChild(stat(fmt(totV), t("villages")));
     p.appendChild(grid);
+
+    appendRecent(p);
 
     p.appendChild(sectionLabel(t("districts"), t("az")));
     var list = el("div", "list");
@@ -2492,6 +2601,7 @@
    * @returns {void}
    */
   function renderVillagePanel(row, m, center, precise, note) {
+    recordRecent(row, m);
     var d = regions.districts[m.d];
     var p = $("#panel");
     p.innerHTML = "";
