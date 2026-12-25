@@ -69,6 +69,10 @@ test("keyboard search shortcut focuses search, ignores fields, and Escape clears
   await search.fill("Bheempur");
   await expect(page.locator("#panel button.row", { hasText: "PIN 504312" }).first()).toBeVisible();
   await expect(hint).toBeHidden();
+  await search.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+  await expect(search).toHaveValue("Bheempur");
+  await expect(page.locator("#panel button.row", { hasText: "PIN 504312" }).first()).toBeVisible();
+
   await search.press("Escape");
   await expect(search).toHaveValue("");
   await expect(page.locator("#clear-search")).toBeHidden();
