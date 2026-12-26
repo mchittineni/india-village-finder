@@ -160,12 +160,13 @@ window.VF_SOIL = (function () {
    * https://web.archive.org/web/20130318025432/http://agricoop.nic.in/dacdivision/MMSOIL280311.pdf
    * @param {?number} ph  Topsoil pH.
    * @param {?number} sandPct  Sand, %.
-   * @returns {string} i18n key (soil_note_*).
+   * @returns {string} i18n key (soil_note_*) or "" when pH is unknown.
    */
   function noteKey(ph, sandPct) {
     if (ph != null && ph > 7.5) return "soil_note_alk";
     if (ph != null && ph < 6.0) return "soil_note_acid";
     if (sandPct != null && sandPct >= 65) return "soil_note_sandy";
+    if (ph == null) return "";
     return "soil_note_ok";
   }
 
