@@ -373,3 +373,39 @@ describe("mandi.ageDays", () => {
     assert.equal(MANDI.ageDays("2026-12-16T00:00:00Z", now), 0);
   });
 });
+
+describe("farm input expiry (IST)", () => {
+  it("formats valid_until as D Mon YYYY and rejects missing or invalid dates", () => {
+    assert.equal(SCHEMES.formatValidUntil("2027-03-31"), "31 Mar 2027");
+    assert.equal(SCHEMES.formatValidUntil("2027-04-01"), "1 Apr 2027");
+    assert.equal(SCHEMES.formatValidUntil(null), "");
+    assert.equal(SCHEMES.formatValidUntil(""), "");
+    assert.equal(SCHEMES.formatValidUntil("2027-02-30"), "");
+    assert.equal(SCHEMES.formatValidUntil("not-a-date"), "");
+  });
+
+  it("is not expired the day before or on valid_until in IST, and expires the day after", () => {
+    // Day before (30 Mar 2027 IST)
+    assert.equal(SCHEMES.farmExpired("2027-03-31", Date.UTC(2027, 2, 30, 12, 0, 0)), false);
+    // Last second of valid_until in IST: 2027-03-31 23:59:59 IST = 2027-03-31 18:29:59 UTC
+    assert.equal(SCHEMES.farmExpired("2027-03-31", Date.UTC(2027, 2, 31, 18, 29, 59)), false);
+    // First second of the day after in IST: 2027-04-01 00:00:00 IST = 2027-03-31 18:30:00 UTC
+    assert.equal(SCHEMES.farmExpired("2027-03-31", Date.UTC(2027, 2, 31, 18, 30, 0)), true);
+    // Day after (1 Apr 2027 IST)
+    assert.equal(SCHEMES.farmExpired("2027-03-31", Date.UTC(2027, 3, 1, 6, 0, 0)), true);
+    // Missing or invalid dates never report expired
+    assert.equal(SCHEMES.farmExpired(null, Date.UTC(2027, 5, 15)), false);
+    assert.equal(SCHEMES.farmExpired("", Date.UTC(2027, 5, 15)), false);
+  });
+
+  it("ships farm_valid_until and farm_expired in all seven languages", () => {
+    for (const lang of I18N.LANGS) {
+      const valid = I18N.t(lang.code, "farm_valid_until", { date: "31 Mar 2027" });
+      assert.ok(valid.includes("31 Mar 2027"), `${lang.code} missing date in farm_valid_until`);
+      assert.notEqual(valid, "farm_valid_until");
+      const expired = I18N.t(lang.code, "farm_expired", { season: "Rabi 2026-27" });
+      assert.ok(expired.includes("Rabi 2026-27"), `${lang.code} missing season in farm_expired`);
+      assert.notEqual(expired, "farm_expired");
+    }
+  });
+});

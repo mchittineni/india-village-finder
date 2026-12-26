@@ -1254,6 +1254,16 @@ button.nb-retry:hover {
   color: var(--ink);
   white-space: nowrap;
 }
+.sch-farm-expired {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
 .sch-farm-note {
   margin-top: 3px;
   font-size: 0.68rem;

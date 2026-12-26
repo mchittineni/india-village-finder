@@ -167,6 +167,8 @@ window.VF_I18N = (function () {
       sch_state: "State schemes",
       sch_updated: "Updated {date} · myScheme (myscheme.gov.in)",
       farm_title: "Farm inputs",
+      farm_valid_until: "Valid until {date}",
+      farm_expired: "These prices were for {season}. Check the current price with your dealer.",
       farm_note:
         "Urea MRP is government-fixed; DAP and other P&K fertilizer prices include the NBS subsidy. Check availability with your local dealer.",
       farm_stock_link: "Fertilizer stock (iFMS)",
@@ -334,6 +336,8 @@ window.VF_I18N = (function () {
       sch_state: "రాష్ట్ర పథకాలు",
       sch_updated: "నవీకరణ {date} · myScheme (myscheme.gov.in)",
       farm_title: "వ్యవసాయ ఇన్‌పుట్లు",
+      farm_valid_until: "{date} వరకు చెల్లుబాటు",
+      farm_expired: "ఈ ధరలు {season} కోసం ఉన్నాయి. ప్రస్తుత ధరను మీ డీలర్‌తో సరిచూసుకోండి.",
       farm_note:
         "యూరియా ధర ప్రభుత్వం నిర్ణయిస్తుంది; DAP వంటి P&K ఎరువుల ధరల్లో NBS సబ్సిడీ కలిసి ఉంటుంది. అందుబాటు కోసం మీ డీలర్‌ను సంప్రదించండి.",
       farm_stock_link: "ఎరువుల నిల్వ (iFMS)",
@@ -500,6 +504,8 @@ window.VF_I18N = (function () {
       sch_state: "राज्य योजनाएँ",
       sch_updated: "अद्यतन {date} · myScheme (myscheme.gov.in)",
       farm_title: "कृषि इनपुट",
+      farm_valid_until: "{date} तक मान्य",
+      farm_expired: "ये कीमतें {season} के लिए थीं। वर्तमान कीमत अपने डीलर से जांच लें।",
       farm_note:
         "यूरिया का MRP सरकार-निर्धारित है; DAP जैसे P&K उर्वरकों के दाम में NBS सब्सिडी शामिल है। उपलब्धता अपने डीलर से जाँचें।",
       farm_stock_link: "उर्वरक स्टॉक (iFMS)",
@@ -666,6 +672,8 @@ window.VF_I18N = (function () {
       sch_state: "ರಾಜ್ಯ ಯೋಜನೆಗಳು",
       sch_updated: "ನವೀಕರಣ {date} · myScheme (myscheme.gov.in)",
       farm_title: "ಕೃಷಿ ಇನ್‌ಪುಟ್‌ಗಳು",
+      farm_valid_until: "{date} ರವರೆಗೆ ಮಾನ್ಯ",
+      farm_expired: "ಈ ಬೆಲೆಗಳು {season} ಗೆ ಇದ್ದವು. ಪ್ರಸ್ತುತ ಬೆಲೆಯನ್ನು ನಿಮ್ಮ ಡೀಲರ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
       farm_note:
         "ಯೂರಿಯಾ MRP ಸರ್ಕಾರ ನಿಗದಿಪಡಿಸಿದ್ದು; DAP ಮುಂತಾದ P&K ಗೊಬ್ಬರ ಬೆಲೆಗಳಲ್ಲಿ NBS ಸಬ್ಸಿಡಿ ಸೇರಿದೆ. ಲಭ್ಯತೆಯನ್ನು ನಿಮ್ಮ ಡೀಲರ್ ಬಳಿ ಪರಿಶೀಲಿಸಿ.",
       farm_stock_link: "ಗೊಬ್ಬರ ದಾಸ್ತಾನು (iFMS)",
@@ -832,6 +840,8 @@ window.VF_I18N = (function () {
       sch_state: "ریاستی اسکیمیں",
       sch_updated: "تازہ کاری {date} · myScheme (myscheme.gov.in)",
       farm_title: "زرعی اِن پُٹ",
+      farm_valid_until: "{date} تک مؤثر",
+      farm_expired: "یہ قیمتیں {season} کے لیے تھیں۔ موجودہ قیمت اپنے ڈیلر سے معلوم کریں۔",
       farm_note:
         "یوریا کی قیمت حکومت مقرر کرتی ہے؛ DAP جیسی P&K کھادوں کی قیمت میں NBS سبسڈی شامل ہے۔ دستیابی اپنے ڈیلر سے معلوم کریں۔",
       farm_stock_link: "کھاد اسٹاک (iFMS)",
@@ -998,6 +1008,9 @@ window.VF_I18N = (function () {
       sch_state: "மாநிலத் திட்டங்கள்",
       sch_updated: "புதுப்பிப்பு {date} · myScheme (myscheme.gov.in)",
       farm_title: "விவசாய இடுபொருட்கள்",
+      farm_valid_until: "{date} வரை செல்லுபடியாகும்",
+      farm_expired:
+        "இந்த விலைகள் {season} காலத்திற்கானவை. தற்போதைய விலையை உங்கள் விற்பனையாளரிடம் சரிபார்க்கவும்.",
       farm_note:
         "யூரியா விலை அரசு நிர்ணயம்; DAP போன்ற P&K உரங்களின் விலையில் NBS மானியம் அடங்கும். கிடைப்பதை உங்கள் விற்பனையாளரிடம் உறுதிப்படுத்துங்கள்.",
       farm_stock_link: "உர இருப்பு (iFMS)",
@@ -1164,6 +1177,8 @@ window.VF_I18N = (function () {
       sch_state: "സംസ്ഥാന പദ്ധതികൾ",
       sch_updated: "പുതുക്കിയത് {date} · myScheme (myscheme.gov.in)",
       farm_title: "കൃഷി ഇൻപുട്ടുകൾ",
+      farm_valid_until: "{date} വരെ സാധുവാണ്",
+      farm_expired: "ഈ വിലകൾ {season} കാലയളവിലേക്കുള്ളതായിരുന്നു. നിലവിലെ വില നിങ്ങളുടെ ഡീലറോട് അന്വേഷിക്കുക.",
       farm_note:
         "യൂറിയയുടെ വില സർക്കാർ നിശ്ചയിച്ചതാണ്; DAP ഉൾപ്പെടെയുള്ള P&K വളങ്ങളുടെ വിലയിൽ NBS സബ്സിഡി ഉൾപ്പെടുന്നു. ലഭ്യത നിങ്ങളുടെ പ്രാദേശിക ഡീലറുമായി ഉറപ്പാക്കുക.",
       farm_stock_link: "വളം സ്റ്റോക്ക് (iFMS)",
