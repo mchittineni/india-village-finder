@@ -2400,8 +2400,14 @@
    * @param {Mandal} m  The parent mandal.
    * @returns {void}
    */
+  var lastVillageCode = null;
   function showVillage(row, m) {
     if (!row) return;
+    if (lastVillageCode != null && lastVillageCode !== row[2]) {
+      closeMandi();
+      hideParcelList();
+    }
+    lastVillageCode = row[2];
     var d = regions.districts[m.d];
     var lyr = mLayerByCode[m.c];
     if (marker) {
