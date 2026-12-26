@@ -3435,7 +3435,8 @@
         if (stage2Promise) {
           stage2Promise.then(function () {
             buildFuse();
-            runSearch(q);
+            var cur = $("#search") ? $("#search").value.trim() : "";
+            if (cur.length >= 2) runSearch(cur);
           });
         }
         return;
@@ -3547,6 +3548,7 @@
         });
     var r = rowEl(rdist(d), meta, d.vc, showKind, d.n);
     r.onclick = function () {
+      if (showKind) clearSearchUI();
       selectDistrict(d);
     };
     return r;
@@ -3562,6 +3564,7 @@
     var meta = showKind ? t(DIV) + " · " + rdist(d) : rdist(d);
     var r = rowEl(rmand(m), meta, m.vc, showKind, m.n);
     r.onclick = function () {
+      if (showKind) clearSearchUI();
       selectMandal(m);
     };
     return r;
