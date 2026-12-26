@@ -3299,13 +3299,14 @@
     box.innerHTML = "";
     var farm = CFG.farm;
     if (!farm) return;
-    box.appendChild(
-      el(
-        "div",
-        "sch-farm-title",
-        esc(t("farm_title")) + (farm.season ? " · " + esc(farm.season) : "")
-      )
-    );
+    var validLabel =
+      window.VF_SCHEMES && window.VF_SCHEMES.formatValidUntil
+        ? window.VF_SCHEMES.formatValidUntil(farm.valid_until)
+        : "";
+    var titleParts = [esc(t("farm_title"))];
+    if (farm.season) titleParts.push(esc(farm.season));
+    if (validLabel) titleParts.push(esc(t("farm_valid_until", { date: validLabel })));
+    box.appendChild(el("div", "sch-farm-title", titleParts.join(" · ")));
     (farm.fertilizers || []).forEach(function (f) {
       var row = el("div", "sch-fert");
       row.innerHTML =
@@ -3317,6 +3318,15 @@
         "</span>";
       box.appendChild(row);
     });
+    if (
+      window.VF_SCHEMES &&
+      window.VF_SCHEMES.farmExpired &&
+      window.VF_SCHEMES.farmExpired(farm.valid_until)
+    ) {
+      box.appendChild(
+        el("div", "sch-farm-expired", esc(t("farm_expired", { season: farm.season || "" })))
+      );
+    }
     box.appendChild(el("div", "sch-farm-note", esc(t("farm_note"))));
     var links = el("div", "sch-farm-links");
     (farm.links || []).forEach(function (l) {
