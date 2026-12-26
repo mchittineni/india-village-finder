@@ -3021,7 +3021,8 @@
     if (propBits.length) card.appendChild(el("div", "soil-row", propBits.join(" · ")));
 
     card.appendChild(el("div", "soil-row", esc(t("soil_npk"))));
-    card.appendChild(el("div", "soil-note", esc(t(window.VF_SOIL.noteKey(soil.ph, soil.sandPct)))));
+    var soilNote = window.VF_SOIL.noteKey(soil.ph, soil.sandPct);
+    if (soilNote) card.appendChild(el("div", "soil-note", esc(t(soilNote))));
     box.appendChild(card);
 
     var srcRow = el("div", "wx-src");

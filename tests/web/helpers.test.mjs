@@ -68,7 +68,10 @@ describe("soil helpers", () => {
     assert.equal(SOIL.noteKey(8.2, 80), "soil_note_alk");
     assert.equal(SOIL.noteKey(5.0, 80), "soil_note_acid");
     assert.equal(SOIL.noteKey(6.5, 70), "soil_note_sandy");
-    assert.equal(SOIL.noteKey(null, null), "soil_note_ok");
+    assert.equal(SOIL.noteKey(null, null), "");
+    assert.equal(SOIL.noteKey(null, 40), "");
+    assert.equal(SOIL.noteKey(null, 70), "soil_note_sandy");
+    assert.equal(SOIL.noteKey(6.5, null), "soil_note_ok");
   });
 
   it("keeps the pH label and nutrient note in agreement at every threshold", () => {
