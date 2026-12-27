@@ -8,6 +8,7 @@ so a reviewer can see exactly what changed before approving a merge to main.
 
 It compares, per state, the working-tree files against `git show HEAD:<file>`:
   * district / mandal / village counts (before -> after)
+  * changes to native village names
   * villages added, removed, and reclassified (by LGD village code)
 
 Run:  python changelog.py            # prints Markdown to stdout
@@ -37,7 +38,7 @@ def git_show(rel_path: str) -> str | None:
         out = subprocess.run(
             ["git", "show", f"HEAD:{rel_path}"],
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             check=True,
             cwd=ROOT,
         )
@@ -52,7 +53,12 @@ def read_csv(text: str | None) -> dict[str, dict]:
     rd = csv.DictReader(io.StringIO(text))
     out = {}
     for row in rd:
-        out[row["Village Code"]] = {"v": row["Village"], "m": row["Mandal"], "d": row["District"]}
+        out[row["Village Code"]] = {
+            "v": row["Village"],
+            "m": row["Mandal"],
+            "d": row["District"],
+            "native": row.get("Village (Native)", ""),
+        }
     return out
 
 
@@ -94,8 +100,11 @@ def state_section(name: str, slug: str) -> tuple[str, bool]:
     initial = not old
     added = [c for c in new if c not in old]
     removed = [c for c in old if c not in new]
-    changed = [c for c in new if c in old and new[c] != old[c]]
-    changed_any = bool(added or removed or changed) or (new_c != old_c)
+    common = [c for c in new if c in old]
+    changed = [c for c in common if any(new[c][k] != old[c][k] for k in ("v", "m", "d"))]
+    native = [c for c in common if new[c]["native"] != old[c]["native"]]
+    counts_changed = any(new_c.get(k) != old_c.get(k) for k in ("districts", "mandals", "villages"))
+    changed_any = bool(added or removed or changed or native) or counts_changed
 
     lines = [f"### {name}", ""]
     lines += [
@@ -116,7 +125,8 @@ def state_section(name: str, slug: str) -> tuple[str, bool]:
         return "\n".join(lines), False
 
     lines += [
-        f"**{len(added)} added · {len(removed)} removed · {len(changed)} reclassified/renamed**",
+        f"**{len(added)} added · {len(removed)} removed · {len(changed)} reclassified/renamed · "
+        f"{len(native)} native {'name' if len(native) == 1 else 'names'} changed**",
         "",
     ]
 
@@ -143,6 +153,16 @@ def state_section(name: str, slug: str) -> tuple[str, bool]:
             out.append(f"- …and {len(changed) - MAX_LIST} more")
         out += ["", "</details>", ""]
         lines += out
+
+    if native:
+        lines += [f"<details><summary>Native names changed ({len(native)})</summary>", ""]
+        for c in sorted(native, key=lambda x: new[x]["v"])[:MAX_LIST]:
+            before = old[c]["native"] or "—"
+            after = new[c]["native"] or "—"
+            lines.append(f"- LGD {c}: {new[c]['v']} — {before} → {after}")
+        if len(native) > MAX_LIST:
+            lines.append(f"- …and {len(native) - MAX_LIST} more")
+        lines += ["", "</details>", ""]
 
     return "\n".join(lines), True
 
