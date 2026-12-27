@@ -203,6 +203,28 @@ test.describe("accessibility (axe)", () => {
   });
 });
 
+test("opening another village closes the mandi panel, while changing language keeps it open", async ({
+  page,
+  errors
+}) => {
+  await openState(page, "telangana", "#v=568959");
+  await expect(page.locator("#panel")).toContainText("LGD 568959");
+
+  await page.locator("#panel").getByRole("button", { name: /mandi/i }).click();
+  await expect(page.locator("#mandi-panel")).toBeVisible();
+
+  await page.locator("#lang-select").selectOption("hi");
+  await expect(page.locator("#mandi-panel")).toBeVisible();
+
+  await page.locator("#search").fill("Kothapalli");
+  const otherVillage = page.locator("#panel .row.clickable").first();
+  await expect(otherVillage).toBeVisible();
+  await otherVillage.click();
+
+  await expect(page.locator("#mandi-panel")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test("clearing search while villages.json loads leaves the normal panel in place", async ({
   page,
   errors
