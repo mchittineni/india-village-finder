@@ -224,3 +224,53 @@ test("opening another village closes the mandi panel, while changing language ke
   await expect(page.locator("#mandi-panel")).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test("clearing search while villages.json loads leaves the normal panel in place", async ({
+  page,
+  errors
+}) => {
+  let releaseVillages;
+  const villagesReady = new Promise((resolve) => {
+    releaseVillages = resolve;
+  });
+  await page.route("**/web/data/villages.json", async (route) => {
+    await villagesReady;
+    await route.continue();
+  });
+
+  await openState(page, "telangana");
+  const search = page.locator("#search");
+  await search.fill("Guntur");
+  await expect(page.locator("#panel .panel-loading")).toBeVisible();
+  await search.fill("");
+  releaseVillages();
+
+  await expect(page.locator("#panel")).not.toContainText(/matches/i);
+  await expect(page.locator("#panel .row.clickable").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("changing language after opening a district or mandal from search keeps that view", async ({
+  page,
+  errors
+}) => {
+  await openState(page, "telangana");
+  const search = page.locator("#search");
+  await search.fill("Adilabad");
+  const districtResult = page
+    .locator("#panel .row.clickable")
+    .filter({ hasText: "Adilabad" })
+    .filter({ hasText: "District" })
+    .first();
+  await expect(districtResult).toBeVisible();
+  await districtResult.click();
+
+  await expect(search).toHaveValue("");
+  await expect(page.locator("#breadcrumb")).toContainText("Adilabad");
+
+  await page.locator("#lang-select").selectOption("hi");
+  await expect(page.locator("#panel")).not.toContainText(/matches/i);
+  await expect(page.locator("#panel .detail-head")).toBeVisible();
+  await expect(page.locator("#breadcrumb .crumb")).toHaveCount(2);
+  expect(errors).toEqual([]);
+});

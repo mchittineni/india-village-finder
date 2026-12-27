@@ -1,17 +1,16 @@
 {
   "state": "Andhra Pradesh",
   "state_code": 28,
-  "generated_at": "2026-12-21T17:10:08Z",
+  "generated_at": "2026-12-27T08:23:31Z",
   "source": "Local Government Directory (lgdirectory.gov.in), Ministry of Panchayati Raj, Govt. of India",
   "source_mirror": "data.gov.in (Open Government Data platform, LGD API)",
-  "source_date": "21Dec2026",
+  "source_date": "27Dec2026",
   "counts": {
     "districts": 28,
     "mandals": 688,
     "villages": 17954,
     "with_pincode": 17954,
-    "with_local_names": 11075,
-    "with_coords": 2985
+    "with_local_names": 11075
   },
   "native_lang": "te",
   "dropped_villages_without_mandal": 0,

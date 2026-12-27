@@ -132,6 +132,33 @@ describe("nearby services", () => {
     assert.equal(urls.length, 3);
   });
 
+  it("asks the second server when the first returns an Overpass runtime error remark", async () => {
+    const timedOut = ok({
+      elements: [],
+      remark: 'runtime error: Query timed out in "query" at line 1 after 1 seconds.'
+    });
+    const { window, urls } = withFetch("nearby.js", (_url, call) =>
+      call === 1 ? timedOut : ok({ elements: [node(0.01, { amenity: "hospital", name: "PHC" })] })
+    );
+    const got = await window.VF_NEARBY.fetch(LAT, LNG);
+    assert.equal(got.health[0].name, "PHC");
+    assert.equal(new Set(urls.map((url) => new URL(url).host)).size, 2);
+  });
+
+  it("fails without caching when every server returns a runtime error remark", async () => {
+    const timedOut = ok({
+      elements: [],
+      remark: 'runtime error: Query timed out in "query" at line 1 after 1 seconds.'
+    });
+    const { window, urls } = withFetch("nearby.js", (_url, call) =>
+      call <= 2 ? timedOut : ok({ elements: [node(0.01, { amenity: "police", name: "PS" })] })
+    );
+    await assert.rejects(window.VF_NEARBY.fetch(LAT, LNG), /runtime error/i);
+    const got = await window.VF_NEARBY.fetch(LAT, LNG);
+    assert.equal(got.civic[0].name, "PS");
+    assert.equal(urls.length, 3);
+  });
+
   it("does not ask the second server when the request is cancelled", async () => {
     const { window, urls } = withFetch("nearby.js", () => {
       throw Object.assign(new Error("cancelled"), { name: "AbortError" });

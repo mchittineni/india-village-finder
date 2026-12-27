@@ -182,6 +182,12 @@ window.VF_NEARBY = (function () {
           if (!r.ok) throw new Error("Overpass " + r.status);
           return r.json();
         })
+        .then(function (json) {
+          if (json && typeof json.remark === "string" && /runtime error/i.test(json.remark)) {
+            throw new Error("Overpass " + json.remark);
+          }
+          return json;
+        })
         .catch(function (e) {
           if (i < ENDPOINTS.length && e.name !== "AbortError") return tryNext();
           throw e;

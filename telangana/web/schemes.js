@@ -123,5 +123,60 @@ window.VF_SCHEMES = (function () {
     });
   }
 
-  return { load: load, filter: filter, name: name, brief: brief, link: link };
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var IST_OFFSET_MS = 330 * 60 * 1000;
+
+  /**
+   * Format an ISO YYYY-MM-DD date as "31 Mar 2027".
+   * Returns "" when the input is missing or not a valid calendar date.
+   * @param {string|null|undefined} isoDate
+   * @returns {string}
+   */
+  function formatValidUntil(isoDate) {
+    if (typeof isoDate !== "string") return "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+    if (!m) return "";
+    var year = Number(m[1]),
+      month = Number(m[2]),
+      day = Number(m[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return "";
+    var check = new Date(Date.UTC(year, month - 1, day));
+    if (
+      check.getUTCFullYear() !== year ||
+      check.getUTCMonth() !== month - 1 ||
+      check.getUTCDate() !== day
+    ) {
+      return "";
+    }
+    return day + " " + MONTHS[month - 1] + " " + year;
+  }
+
+  /**
+   * Return true once the current date in Indian Standard Time (UTC+5:30) is
+   * strictly past `validUntil` (YYYY-MM-DD). Returns false when `validUntil`
+   * is missing or malformed.
+   * @param {string|null|undefined} validUntil
+   * @param {number|Date} [now]
+   * @returns {boolean}
+   */
+  function farmExpired(validUntil, now) {
+    if (!formatValidUntil(validUntil)) return false;
+    var ms = now instanceof Date ? now.getTime() : typeof now === "number" ? now : Date.now();
+    if (!isFinite(ms)) return false;
+    var ist = new Date(ms + IST_OFFSET_MS);
+    var y = ist.getUTCFullYear();
+    var mo = String(ist.getUTCMonth() + 1).padStart(2, "0");
+    var d = String(ist.getUTCDate()).padStart(2, "0");
+    return y + "-" + mo + "-" + d > validUntil.trim();
+  }
+
+  return {
+    load: load,
+    filter: filter,
+    name: name,
+    brief: brief,
+    link: link,
+    formatValidUntil: formatValidUntil,
+    farmExpired: farmExpired
+  };
 })();
