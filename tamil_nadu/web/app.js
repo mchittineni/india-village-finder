@@ -2834,6 +2834,11 @@
   }
 
   // ---- on-demand village lookups (nearby / weather / soil) ---------------
+  // Longest wait for an on-demand lookup before the retry button is shown (#179).
+  var LOOKUP_TIMEOUT_MS = { soil_loading: 20000 };
+  var LOOKUP_TIMEOUT_DEFAULT_MS = 10000;
+  var lookupSeq = 0;
+
   /**
    * Run an on-demand lookup into a result box: a loading line, then the
    * rendered result, or a tap-to-retry button when the request fails.
@@ -2845,13 +2850,28 @@
    * @returns {void}
    */
   function loadInto(box, loadingKey, errKey, fetchFn, render) {
+    var seq = ++lookupSeq;
+    box._vfLookupSeq = seq;
     box.innerHTML = "";
     box.appendChild(el("div", "nb-status", esc(t(loadingKey))));
-    fetchFn()
+    var timer = null;
+    var limit = LOOKUP_TIMEOUT_MS[loadingKey] || LOOKUP_TIMEOUT_DEFAULT_MS;
+    var timeout = new Promise(function (_, reject) {
+      timer = setTimeout(function () {
+        reject(new Error("lookup timed out"));
+      }, limit);
+    });
+    function current() {
+      return box._vfLookupSeq === seq && box.isConnected;
+    }
+    Promise.race([Promise.resolve().then(fetchFn), timeout])
       .then(function (data) {
-        render(box, data);
+        clearTimeout(timer);
+        if (current()) render(box, data);
       })
       .catch(function () {
+        clearTimeout(timer);
+        if (!current()) return;
         box.innerHTML = "";
         var retry = el("button", "nb-status nb-retry", esc(t(errKey)));
         retry.onclick = function () {
