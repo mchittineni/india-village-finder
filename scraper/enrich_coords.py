@@ -28,6 +28,7 @@ from pathlib import Path
 
 import requests
 from config import SLUG_BY_CODE, resolve_codes  # shared per-state registry
+from pipeline import dump_compact_dict_json  # same coords.json format as the pipeline
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -128,12 +129,14 @@ def enrich(state_code: int, geo_idx) -> dict:
             coords[str(code)] = [round(best[0], 5), round(best[1], 5)]
             matched += 1
 
-    (web_data / "coords.json").write_text(json.dumps(coords, separators=(",", ":")))
+    # Same format and key order as the pipeline's coords.json, so a refresh
+    # that rebuilds boundaries and one that does not write identical files.
+    dump_compact_dict_json(web_data / "coords.json", coords)
 
     meta_path = web_data / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     meta["counts"]["with_coords"] = matched
-    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     total = len(villages["rows"])
     print(f"  {slug}: precise coords for {matched}/{total} villages ({matched/total:.1%})")
