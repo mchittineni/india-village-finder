@@ -3457,11 +3457,12 @@
     $("#clear-search").classList.add("hidden");
   }
   /**
-   * Re-render the sidebar panel appropriate to the current drill level.
+   * Re-render the sidebar panel appropriate to the current drill level,
+   * reopening the open village when there is one.
    * @returns {void}
    */
   function restorePanel() {
-    if (view.level === "mandal") renderMandalPanel(view.m);
+    if (view.level === "mandal") renderMandalPanel(view.m, view.v ? view.v[2] : undefined);
     else if (view.level === "district") renderDistrictPanel(view.d);
     else renderStatePanel();
   }
