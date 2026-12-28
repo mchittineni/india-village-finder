@@ -1842,6 +1842,9 @@
     }
   }
 
+  // Counts view changes, so a view that waited for data can tell it was replaced.
+  var viewSeq = 0;
+
   // ---- DISTRICT (state) view ------------------------------------------
   /**
    * Render the top-level (state) view: all district polygons, breadcrumb,
@@ -1850,6 +1853,7 @@
    * @returns {void}
    */
   function showDistrictView(fit) {
+    viewSeq++;
     view = { level: "state", d: null, m: null };
     setHash(null);
     clearLayers();
@@ -1912,6 +1916,7 @@
    */
   async function selectDistrict(d, opts) {
     opts = opts || {};
+    var seq = ++viewSeq;
     view = { level: "district", d: d, m: null };
     setHash(null);
     clearLayers();
@@ -1920,6 +1925,10 @@
       var p = $("#panel");
       if (p) p.innerHTML = '<div class="panel-loading">' + esc(t("loading_map")) + "…</div>";
       if (stage2Promise) await stage2Promise;
+      // The user went back or opened another view while the shapes loaded:
+      // that newer view is on screen, so do not draw this district over it (#123).
+      if (seq !== viewSeq) return;
+      clearLayers();
     }
     if (!geoM) geoM = { type: "FeatureCollection", features: [] };
     var feats = (geoM.features || []).filter(function (f) {
