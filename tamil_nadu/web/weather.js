@@ -41,6 +41,7 @@ window.VF_WEATHER = (function () {
 
   var ENDPOINT = "https://api.open-meteo.com/v1/forecast";
   var cache = {}; // "lat,lng" (2dp ≈ 1 km) -> Promise
+  var WEATHER_TIMEOUT_MS = 10000; // cancel a request that never answers (#179)
 
   /**
    * Group a WMO weather-interpretation code into one of the app's i18n label
@@ -173,11 +174,7 @@ window.VF_WEATHER = (function () {
       "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum," +
       "precipitation_probability_max,weather_code" +
       "&timezone=Asia%2FKolkata&forecast_days=7";
-    cache[key] = fetch(url)
-      .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
+    cache[key] = window.VF_LOOKUP.fetchWithLimit(url, WEATHER_TIMEOUT_MS)
       .then(function (j) {
         var c = j.current || {};
         var d = j.daily || {};

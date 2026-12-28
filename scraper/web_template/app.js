@@ -2834,9 +2834,9 @@
   }
 
   // ---- on-demand village lookups (nearby / weather / soil) ---------------
-  // Longest wait for an on-demand lookup before the retry button is shown (#179).
-  var LOOKUP_TIMEOUT_MS = { soil_loading: 20000 };
-  var LOOKUP_TIMEOUT_DEFAULT_MS = 10000;
+  // Longest wait for a nearby lookup before the retry button is shown (#179).
+  // Weather and soil cancel their own requests at their limits (lookup.js).
+  var NEARBY_TIMEOUT_MS = 10000;
   var lookupSeq = 0;
 
   /**
@@ -2855,16 +2855,21 @@
     box.innerHTML = "";
     box.appendChild(el("div", "nb-status", esc(t(loadingKey))));
     var timer = null;
-    var limit = LOOKUP_TIMEOUT_MS[loadingKey] || LOOKUP_TIMEOUT_DEFAULT_MS;
-    var timeout = new Promise(function (_, reject) {
-      timer = setTimeout(function () {
-        reject(new Error("lookup timed out"));
-      }, limit);
-    });
     function current() {
       return box._vfLookupSeq === seq && box.isConnected;
     }
-    Promise.race([Promise.resolve().then(fetchFn), timeout])
+    var pending = Promise.resolve().then(fetchFn);
+    // nearby.js only caches finished results, so a timed-out lookup is asked
+    // again on Retry; weather and soil reject on their own when cancelled.
+    if (loadingKey === "nb_loading") {
+      var timeout = new Promise(function (_, reject) {
+        timer = setTimeout(function () {
+          reject(new Error("lookup timed out"));
+        }, NEARBY_TIMEOUT_MS);
+      });
+      pending = Promise.race([pending, timeout]);
+    }
+    pending
       .then(function (data) {
         clearTimeout(timer);
         if (current()) render(box, data);

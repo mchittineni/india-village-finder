@@ -12,8 +12,22 @@ const TEMPLATE = new URL("../../scraper/web_template/", import.meta.url);
  */
 export function loadTemplate(file, extra = {}) {
   const window = {};
-  const ctx = vm.createContext({ window, console, ...extra });
+  // Browser globals the lookups use for their time limit (lookup.js).
+  const ctx = vm.createContext({
+    window,
+    console,
+    setTimeout,
+    clearTimeout,
+    AbortController,
+    ...extra
+  });
   window.window = window;
+  // The shared lookup helper loads before the lookup modules in index.html.
+  if (file !== "lookup.js") {
+    vm.runInContext(readFileSync(new URL("lookup.js", TEMPLATE), "utf8"), ctx, {
+      filename: "lookup.js"
+    });
+  }
   vm.runInContext(readFileSync(new URL(file, TEMPLATE), "utf8"), ctx, { filename: file });
   return window;
 }
