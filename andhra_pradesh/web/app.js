@@ -3671,6 +3671,8 @@
     }
     ranges.push([prev, null]);
     ranges.forEach(function (rg, i) {
+      // Equal breaks leave a class empty; `i` still picks the colour of the others.
+      if (rg[1] != null && rg[0] > rg[1]) return;
       var row = el("div", "legend-row");
       var sw = el("span", "legend-swatch");
       sw.style.background = RAMP[i] || RAMP[RAMP.length - 1];

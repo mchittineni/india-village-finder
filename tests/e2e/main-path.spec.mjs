@@ -148,6 +148,22 @@ test("keyboard: Tab into the map, open an area with Enter, Tab out", async ({ pa
   expect(left, "Tab can leave the map").toBe(true);
 });
 
+test("the district legend has no backwards range and keeps the map colours", async ({ page }) => {
+  await openState(page, "telangana");
+  await page.locator("#panel .row.clickable").filter({ hasText: "Warangal" }).first().click();
+  const rows = page.locator("#legend-scale .legend-row");
+  // Two breaks are 18, so the fifth class (19 to 18) is empty and has no row.
+  await expect(rows).toHaveText(["1–10", "11–13", "14–15", "16–18", "19+"]);
+
+  const legend = await rows
+    .locator(".legend-swatch")
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  const map = await page
+    .locator("#map path.leaflet-interactive")
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).fill));
+  expect([...new Set(map)].filter((c) => legend.includes(c)).sort()).toEqual([...legend].sort());
+});
+
 test("a failed villages.json shows an error with Retry", async ({ page }) => {
   test.fail(true, "Known bug #109: the page loops forever when villages.json fails");
   test.setTimeout(20_000);

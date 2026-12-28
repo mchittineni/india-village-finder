@@ -18,6 +18,10 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **The map legend showed impossible ranges such as "19–18"** (#233). In 16
+  districts two colour limits are equal, which leaves a class with no mandals.
+  The legend now skips that class; the other rows keep their colours.
+
 - **The soil panel called pH 5.5–5.9 "acidic" but showed no acidic-soil
   advice** (#177). The acidic note now uses the same pH < 6.0 limit as the
   label, so both agree; the limit is cited from the Methods Manual: Soil
