@@ -585,6 +585,7 @@ def _build_web(state_code, cfg, web: Path):
         "styles.css",
         "app.js",
         "i18n.js",
+        "lookup.js",
         "nearby.js",
         "weather.js",
         "mandi.js",

@@ -35,6 +35,7 @@ window.VF_SOIL = (function () {
 
   var BASE = "https://rest.isric.org/soilgrids/v2.0";
   var cache = {}; // "lat,lng" (2dp ≈ 1 km) -> Promise<SoilProfile>
+  var SOIL_TIMEOUT_MS = 20000; // cancel a request that never answers (#179)
 
   /**
    * Average the mean values of the 0-5 cm and 5-15 cm depths of one
@@ -72,28 +73,22 @@ window.VF_SOIL = (function () {
     var key = lat.toFixed(2) + "," + lng.toFixed(2);
     if (cache[key]) return cache[key];
     var at = "lon=" + lng.toFixed(4) + "&lat=" + lat.toFixed(4);
-    var classify = fetch(BASE + "/classification/query?" + at + "&number_classes=1")
-      .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .catch(function () {
-        return null;
-      });
-    var props = fetch(
+    var classify = window.VF_LOOKUP.fetchWithLimit(
+      BASE + "/classification/query?" + at + "&number_classes=1",
+      SOIL_TIMEOUT_MS
+    ).catch(function () {
+      return null;
+    });
+    var props = window.VF_LOOKUP.fetchWithLimit(
       BASE +
         "/properties/query?" +
         at +
         "&property=clay&property=sand&property=phh2o&property=soc" +
-        "&depth=0-5cm&depth=5-15cm&value=mean"
-    )
-      .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .catch(function () {
-        return null;
-      });
+        "&depth=0-5cm&depth=5-15cm&value=mean",
+      SOIL_TIMEOUT_MS
+    ).catch(function () {
+      return null;
+    });
     cache[key] = Promise.all([classify, props]).then(function (res) {
       var cls = res[0];
       var by = {};
