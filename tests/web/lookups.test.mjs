@@ -17,10 +17,12 @@ const down = { ok: false, status: 504 };
  * Load a template with a fetch that records each URL and answers from `reply`.
  * @param {string} file  Template file name.
  * @param {(url: string, call: number) => object} reply  Gets the URL and the call number from 1.
+ * @param {object} [extra]  Other globals, such as a fake clock.
  */
-function withFetch(file, reply) {
+function withFetch(file, reply, extra = {}) {
   const urls = [];
   const window = loadTemplate(file, {
+    ...extra,
     fetch: async (url) => {
       urls.push(url);
       return reply(url, urls.length);
@@ -333,6 +335,39 @@ describe("weather reply", () => {
     assert.equal(wx.current.windKmh, null);
     assert.equal(wx.current.tempC, 31.4);
     assert.deepEqual(plain(wx.days), [{ date: "2026-12-24", maxC: 31 }]);
+  });
+
+  it("shares a pending request and reuses the reply for 30 minutes from arrival", async () => {
+    let now = 0;
+    const { window, urls } = withFetch(
+      "weather.js",
+      (_url, call) => ok({ current: { temperature_2m: 19 + call } }),
+      { Date: { now: () => now } }
+    );
+    const first = window.VF_WEATHER.fetch(17, 79);
+    now += 5000;
+    assert.equal(window.VF_WEATHER.fetch(17.001, 79.001), first);
+    assert.equal((await first).current.tempC, 20);
+    now += 30 * 60 * 1000;
+    assert.equal((await window.VF_WEATHER.fetch(17, 79)).current.tempC, 20);
+    assert.equal(urls.length, 1);
+    now += 1;
+    assert.equal((await window.VF_WEATHER.fetch(17, 79)).current.tempC, 21);
+    assert.equal(urls.length, 2);
+  });
+
+  it("retries a failed refresh instead of returning yesterday's weather", async () => {
+    let now = 0;
+    const { window, urls } = withFetch(
+      "weather.js",
+      (_url, call) => (call === 2 ? down : ok(REPLY)),
+      { Date: { now: () => now } }
+    );
+    await window.VF_WEATHER.fetch(17, 79);
+    now += 24 * 60 * 60 * 1000;
+    await assert.rejects(window.VF_WEATHER.fetch(17, 79), /HTTP 504/);
+    await window.VF_WEATHER.fetch(17, 79);
+    assert.equal(urls.length, 3);
   });
 
   it("does not cache a failed request or a reply without values", async () => {
