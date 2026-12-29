@@ -1756,8 +1756,8 @@
    * @param {Object} e  Leaflet mouse event.
    * @returns {boolean} True when a parcel is hit.
    */
-  function btParcelAt(e) {
-    if (!cadOn || !cadLayer) return false;
+  function parcelAt(e) {
+    if (!cadOn || !cadLayer || map.getZoom() < (CFG.cadastre.minZoom || 14)) return false;
     var gl = cadLayer.getMaplibreMap && cadLayer.getMaplibreMap();
     if (!gl || !gl.getLayer("cad-fill")) return false;
     var pt = gl.project([e.latlng.lng, e.latlng.lat]);
@@ -1771,7 +1771,7 @@
    * @returns {void}
    */
   function btOnClick(e) {
-    if (!BT_CFG || btParcelAt(e)) return;
+    if (!BT_CFG || parcelAt(e)) return;
     var hit = btPick(e);
     if (!hit) return;
     if (hit.kind === "d") {
@@ -1889,7 +1889,8 @@
           mouseout: function () {
             dLayer.resetStyle(layer);
           },
-          click: function () {
+          click: function (e) {
+            if (parcelAt(e)) return;
             if (d) selectDistrict(d);
           }
         });
@@ -1985,7 +1986,8 @@
             mouseout: function () {
               mLayer.resetStyle(layer);
             },
-            click: function () {
+            click: function (e) {
+              if (parcelAt(e)) return;
               if (m) selectMandal(m);
             }
           });
