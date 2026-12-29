@@ -27,7 +27,8 @@ Cadastre (all five states): MapLibre GL + PMTiles inside Leaflet, streamed from 
 
 - Feature presence = config presence (`CFG.cadastre`, `CFG.mandi.url`, …)
   states without a feature simply omit the block.
-- On-demand fetch + per-session cache + tap-to-retry for every external call;
+- On-demand fetch + per-session cache (30 minutes for weather) + tap-to-retry for
+  every external call;
   the app must work fully offline-of-feeds (panels degrade, map doesn't).
 - The three corner side-panels (parcels / mandi / schemes) are mutually
   exclusive. On phones (≤820 px) they become bottom sheets over the list.

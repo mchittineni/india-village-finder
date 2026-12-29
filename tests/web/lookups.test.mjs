@@ -17,10 +17,12 @@ const down = { ok: false, status: 504 };
  * Load a template with a fetch that records each URL and answers from `reply`.
  * @param {string} file  Template file name.
  * @param {(url: string, call: number) => object} reply  Gets the URL and the call number from 1.
+ * @param {object} [extra]  Extra globals (e.g. a fake `Date`).
  */
-function withFetch(file, reply) {
+function withFetch(file, reply, extra = {}) {
   const urls = [];
   const window = loadTemplate(file, {
+    ...extra,
     fetch: async (url) => {
       urls.push(url);
       return reply(url, urls.length);
@@ -344,5 +346,51 @@ describe("weather reply", () => {
     await window.VF_WEATHER.fetch(17, 79);
     await window.VF_WEATHER.fetch(17, 79);
     assert.equal(urls.length, 3); // the good reply is cached
+  });
+
+  describe("age of the saved reply", () => {
+    const MINUTE = 60 * 1000;
+    /** The weather lookup with a clock the test moves; each reply is one degree warmer. */
+    const withClock = (failOn) => {
+      const clock = { now: Date.UTC(2026, 11, 24) };
+      const { window, urls } = withFetch(
+        "weather.js",
+        (_url, call) =>
+          call === failOn
+            ? down
+            : ok({ ...REPLY, current: { ...REPLY.current, temperature_2m: 19 + call } }),
+        { Date: { now: () => clock.now } }
+      );
+      const temp = async () => (await window.VF_WEATHER.fetch(17, 79)).current.tempC;
+      return { clock, urls, temp };
+    };
+
+    it("is used again for 30 minutes, then the weather is asked for again", async () => {
+      const { clock, urls, temp } = withClock();
+      assert.equal(await temp(), 20);
+      clock.now += 30 * MINUTE;
+      assert.equal(await temp(), 20);
+      assert.equal(urls.length, 1);
+      clock.now += 1;
+      assert.equal(await temp(), 21);
+      clock.now += 30 * MINUTE; // the new reply gets its own 30 minutes
+      assert.equal(await temp(), 21);
+      assert.equal(urls.length, 2);
+    });
+
+    it("can be retried when the second request fails", async () => {
+      const { clock, urls, temp } = withClock(2);
+      assert.equal(await temp(), 20);
+      clock.now += 48 * 60 * MINUTE;
+      await assert.rejects(temp(), /HTTP 504/); // not the reply from two days ago
+      assert.equal(await temp(), 22);
+      assert.equal(urls.length, 3);
+    });
+
+    it("sends one request when the panel is opened twice at once", async () => {
+      const { urls, temp } = withClock();
+      assert.deepEqual(await Promise.all([temp(), temp()]), [20, 20]);
+      assert.equal(urls.length, 1);
+    });
   });
 });

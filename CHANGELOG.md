@@ -18,6 +18,10 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **The weather panel kept showing old weather as "now" while the page stayed
+  open** (#236). A saved reply is used for 30 minutes; after that the weather is
+  asked for again.
+
 - **"Find nearby services" never tried the backup server when the main one was
   slow** (#235). Each OpenStreetMap server now gets 10 seconds. A request that
   runs out of time is cancelled and the next server is asked, so the retry
