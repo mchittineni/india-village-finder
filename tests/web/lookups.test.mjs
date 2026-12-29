@@ -159,12 +159,67 @@ describe("nearby services", () => {
     assert.equal(urls.length, 3);
   });
 
-  it("does not ask the second server when the request is cancelled", async () => {
-    const { window, urls } = withFetch("nearby.js", () => {
-      throw Object.assign(new Error("cancelled"), { name: "AbortError" });
+  /**
+   * Load nearby.js with servers that answer from `reply`, or never answer when it
+   * gives nothing. As in a browser, a request rejects once its signal is aborted.
+   * Time limits run out after a few milliseconds instead of seconds.
+   */
+  function withSlowServers(reply) {
+    const requests = [];
+    const limits = [];
+    const window = loadTemplate("nearby.js", {
+      setTimeout: (fn, ms) => {
+        limits.push(ms);
+        return setTimeout(fn, 5);
+      },
+      fetch: (url, { signal, body }) =>
+        new Promise((resolve, reject) => {
+          requests.push({ host: new URL(url).host, signal, body });
+          const stop = () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
+          if (signal.aborted) return stop();
+          signal.addEventListener("abort", stop);
+          const answer = reply(requests.length);
+          if (answer) resolve(answer);
+        })
     });
+    return { window, requests, limits };
+  }
+
+  it("cancels a server that never answers and asks the second", async () => {
+    const { window, requests, limits } = withSlowServers((call) =>
+      call === 1 ? null : ok({ elements: [node(0.01, { amenity: "police", name: "PS" })] })
+    );
+    const got = await window.VF_NEARBY.fetch(LAT, LNG);
+    assert.equal(got.civic[0].name, "PS");
+    assert.equal(new Set(requests.map((r) => r.host)).size, 2);
+    assert.deepEqual(
+      requests.map((r) => r.signal.aborted),
+      [true, false]
+    );
+    // Overpass is asked to stop when the app does.
+    assert.deepEqual(limits, [10000, 10000]);
+    assert.match(decodeURIComponent(requests[0].body), /\[timeout:10\]/);
+  });
+
+  it("fails when neither server answers, with both requests cancelled", async () => {
+    const { window, requests } = withSlowServers(() => null);
     await assert.rejects(window.VF_NEARBY.fetch(LAT, LNG), { name: "AbortError" });
-    assert.equal(urls.length, 1);
+    assert.deepEqual(
+      requests.map((r) => r.signal.aborted),
+      [true, true]
+    );
+  });
+
+  it("does not ask the second server when the caller cancels", async () => {
+    const ctl = new AbortController();
+    const { window, requests } = withSlowServers(() => {
+      ctl.abort();
+      return null;
+    });
+    await assert.rejects(window.VF_NEARBY.fetch(LAT, LNG, { signal: ctl.signal }), {
+      name: "AbortError"
+    });
+    assert.equal(requests.length, 1);
   });
 });
 
