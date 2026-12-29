@@ -1756,12 +1756,24 @@
    * @param {Object} e  Leaflet mouse event.
    * @returns {boolean} True when a parcel is hit.
    */
-  function btParcelAt(e) {
-    if (!cadOn || !cadLayer) return false;
+  function parcelAt(e) {
+    if (!cadOn || !cadLayer || map.getZoom() < (CFG.cadastre.minZoom || 14)) return false;
     var gl = cadLayer.getMaplibreMap && cadLayer.getMaplibreMap();
     if (!gl || !gl.getLayer("cad-fill")) return false;
     var pt = gl.project([e.latlng.lng, e.latlng.lat]);
     return gl.queryRenderedFeatures(pt, { layers: ["cad-fill"] }).length > 0;
+  }
+
+  /**
+   * A map boundary click on the already-open mandal is not navigation. Keep
+   * the selected village and zoom; explicit breadcrumb/list navigation can
+   * still call selectMandal directly.
+   * @param {Mandal} m  The clicked mandal.
+   * @returns {void}
+   */
+  function selectMapMandal(m) {
+    if (!m || (view.m && view.m.c === m.c)) return;
+    selectMandal(m);
   }
 
   /**
@@ -1771,7 +1783,7 @@
    * @returns {void}
    */
   function btOnClick(e) {
-    if (!BT_CFG || btParcelAt(e)) return;
+    if (!BT_CFG || parcelAt(e)) return;
     var hit = btPick(e);
     if (!hit) return;
     if (hit.kind === "d") {
@@ -1779,7 +1791,7 @@
       if (d) selectDistrict(d);
     } else {
       var m = mByCode[hit.props.c];
-      if (m) selectMandal(m);
+      selectMapMandal(m);
     }
   }
 
@@ -1889,7 +1901,8 @@
           mouseout: function () {
             dLayer.resetStyle(layer);
           },
-          click: function () {
+          click: function (e) {
+            if (parcelAt(e)) return;
             if (d) selectDistrict(d);
           }
         });
@@ -1985,13 +1998,14 @@
             mouseout: function () {
               mLayer.resetStyle(layer);
             },
-            click: function () {
-              if (m) selectMandal(m);
+            click: function (e) {
+              if (parcelAt(e)) return;
+              selectMapMandal(m);
             }
           });
           if (m) {
             a11yRegion(layer, rmand(m) + ", " + t("n_villages", { n: fmt(m.vc) }), function () {
-              selectMandal(m);
+              selectMapMandal(m);
             });
           }
         }
