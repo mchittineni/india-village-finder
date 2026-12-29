@@ -2844,8 +2844,9 @@
 
   // ---- on-demand village lookups (nearby / weather / soil) ---------------
   // Longest wait for a nearby lookup before the retry button is shown (#179).
-  // Weather and soil cancel their own requests at their limits (lookup.js).
-  var NEARBY_TIMEOUT_MS = 10000;
+  // Long enough for nearby.js to give both of its servers 10 seconds (#235).
+  // Every lookup cancels its own requests at its limit (lookup.js).
+  var NEARBY_TIMEOUT_MS = 21000;
   var lookupSeq = 0;
 
   /**
