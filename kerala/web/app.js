@@ -2119,7 +2119,9 @@
         }
       });
       p.addEventListener("focus", function () {
-        layer.fire("mouseover");
+        // Highlight without bringing the path to the front: moving an SVG
+        // element takes focus away from it and changes the keyboard order.
+        layer.setStyle({ weight: 2.4, color: "#334155" });
         if (layer.getCenter) layer.openTooltip(layer.getCenter());
       });
       p.addEventListener("blur", function () {
