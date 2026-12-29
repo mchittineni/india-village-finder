@@ -1765,6 +1765,18 @@
   }
 
   /**
+   * A map boundary click on the already-open mandal is not navigation. Keep
+   * the selected village and zoom; explicit breadcrumb/list navigation can
+   * still call selectMandal directly.
+   * @param {Mandal} m  The clicked mandal.
+   * @returns {void}
+   */
+  function selectMapMandal(m) {
+    if (!m || (view.m && view.m.c === m.c)) return;
+    selectMandal(m);
+  }
+
+  /**
    * Map click in vector-tile mode: drill into the district/mandal under the
    * cursor, mirroring the Leaflet layers' click handlers.
    * @param {Object} e  Leaflet mouse event.
@@ -1779,7 +1791,7 @@
       if (d) selectDistrict(d);
     } else {
       var m = mByCode[hit.props.c];
-      if (m) selectMandal(m);
+      selectMapMandal(m);
     }
   }
 
@@ -1988,12 +2000,12 @@
             },
             click: function (e) {
               if (parcelAt(e)) return;
-              if (m) selectMandal(m);
+              selectMapMandal(m);
             }
           });
           if (m) {
             a11yRegion(layer, rmand(m) + ", " + t("n_villages", { n: fmt(m.vc) }), function () {
-              selectMandal(m);
+              selectMapMandal(m);
             });
           }
         }

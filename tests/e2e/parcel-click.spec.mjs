@@ -91,3 +91,43 @@ test("parcel click wins over district drill-down but a non-parcel click can dril
   await path.dispatchEvent("click", { bubbles: true, clientX: 760, clientY: 420 });
   await expect(crumbs).toContainText("Nalgonda");
 });
+
+test("a non-parcel click on the open mandal does not close its village", async ({ page }) => {
+  await stubParcelLayer(page);
+  await page.goto("/telangana/web/index.html#v=577488");
+  await expect(page.locator("#map-loading")).toBeHidden({ timeout: 20_000 });
+  await expect(page.locator("#panel")).toContainText("LGD 577488", { timeout: 20_000 });
+  const crumbs = page.locator("#breadcrumb");
+  const before = await crumbs.textContent();
+  const path = page.locator("#map path.leaflet-interactive[aria-label^='Dameracherla']");
+  await page.evaluate(() => {
+    const map = window.testMap;
+    const region = Object.values(map._layers).find((layer) =>
+      layer.getElement?.()?.getAttribute("aria-label")?.startsWith("Dameracherla")
+    );
+    map.stop();
+    map.setView(region.getCenter(), 13, { animate: false, reset: true });
+    window.testParcelHit = false;
+  });
+  await expect(path).toBeVisible();
+  await page.locator(".cad-toggle").click();
+  await expect(page.locator(".cad-toggle")).toHaveAttribute("aria-pressed", "true");
+  await path.dispatchEvent("click", { bubbles: true, clientX: 760, clientY: 420 });
+  await expect(page.locator(".cad-pop")).toHaveCount(0);
+  await expect(crumbs).toHaveText(before);
+  await expect(page.locator("#panel")).toContainText("LGD 577488");
+  await expect(page).toHaveURL(/#v=577488$/);
+  expect(await page.evaluate(() => window.testMap.getZoom())).toBe(13);
+  // Boundary keyboard activation and ordinary map clicks with parcels off
+  // likewise preserve the current village.
+  await path.dispatchEvent("keydown", { key: "Enter", bubbles: true });
+  await expect(crumbs).toHaveText(before);
+  await page.locator(".cad-toggle").click();
+  await expect(page.locator(".cad-toggle")).toHaveAttribute("aria-pressed", "false");
+  await path.dispatchEvent("click", { bubbles: true, clientX: 760, clientY: 420 });
+  await expect(crumbs).toHaveText(before);
+  // Explicit navigation through the breadcrumb still opens the mandal list.
+  await crumbs.getByRole("button", { name: "Dameracherla", exact: true }).click();
+  await expect(crumbs).not.toContainText("Kothapalli");
+  await expect(page.locator("#app")).toHaveAttribute("data-level", "mandal");
+});
