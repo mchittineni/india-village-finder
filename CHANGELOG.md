@@ -18,6 +18,8 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- Keyboard users can keep focus on a map area, open it with Enter or Space,
+  and Tab past the map (#108).
 - **"Find nearby services" never tried the backup server when the main one was
   slow** (#235). Each OpenStreetMap server now gets 10 seconds. A request that
   runs out of time is cancelled and the next server is asked, so the retry

@@ -185,7 +185,6 @@ test("search badge leaves room for English and Urdu placeholders", async ({ page
 });
 
 test("keyboard: Tab into the map, open an area with Enter, Tab out", async ({ page }) => {
-  test.fail(true, "Known bug #108: focusing an area calls bringToFront() and drops focus");
   await openState(page, "telangana");
   const before = await page.locator("#breadcrumb").innerText();
 
@@ -196,7 +195,8 @@ test("keyboard: Tab into the map, open an area with Enter, Tab out", async ({ pa
       const a = document.activeElement;
       return !!a && a.tagName === "path" && !!document.querySelector("#map")?.contains(a);
     });
-  for (let i = 0; i < 40 && !(await inMap()); i++) await page.keyboard.press("Tab");
+  // The whole district list comes before the map in the Tab order.
+  for (let i = 0; i < 80 && !(await inMap()); i++) await page.keyboard.press("Tab");
   expect(await inMap(), "an area on the map takes focus").toBe(true);
 
   await page.waitForTimeout(200);
