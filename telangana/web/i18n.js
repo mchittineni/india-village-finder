@@ -1791,6 +1791,7 @@ window.VF_I18N = (function () {
    */
   function renderMarathi(lw) {
     if (Object.prototype.hasOwnProperty.call(WORD_MR, lw)) return WORD_MR[lw];
+    if (Object.prototype.hasOwnProperty.call(MORPH_MR, lw)) return MORPH_MR[lw];
     for (var i = 0; i < MORPHKEYS_MR.length; i++) {
       var suf = MORPHKEYS_MR[i];
       if (lw.length > suf.length + 1 && lw.slice(-suf.length) === suf) {
