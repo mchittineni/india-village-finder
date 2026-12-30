@@ -14,10 +14,10 @@ function assertKnownKey(key) {
 }
 
 describe("i18n", () => {
-  it("ships the seven UI languages with Urdu right-to-left", () => {
+  it("ships the eight UI languages with Urdu right-to-left", () => {
     assert.deepEqual(
       Array.from(I18N.LANGS, (l) => l.code),
-      ["en", "te", "kn", "ta", "ml", "hi", "ur"]
+      ["en", "te", "kn", "ta", "ml", "mr", "hi", "ur"]
     );
     assert.equal(I18N.dirOf("ur"), "rtl");
     assert.equal(I18N.dirOf("te"), "ltr");
@@ -36,13 +36,33 @@ describe("i18n", () => {
   });
 
   it("transliterates into the target script", () => {
-    const ranges = { te: [0x0c00, 0x0c7f], kn: [0x0c80, 0x0cff], ta: [0x0b80, 0x0bff] };
+    const ranges = {
+      te: [0x0c00, 0x0c7f],
+      kn: [0x0c80, 0x0cff],
+      ta: [0x0b80, 0x0bff],
+      mr: [0x0900, 0x097f]
+    };
     for (const [lang, [lo, hi]] of Object.entries(ranges)) {
       const out = I18N.translit(lang, "Ramapuram");
       assert.ok(out.length > 0, lang);
       const inScript = [...out].filter((c) => c.codePointAt(0) >= lo && c.codePointAt(0) <= hi);
       assert.ok(inScript.length / [...out].length > 0.8, `${lang}: ${out}`);
     }
+  });
+});
+
+describe("Marathi transliteration", () => {
+  it("uses Marathi suffixes and word spellings, not the Hindi ones", () => {
+    assert.equal(I18N.translit("mr", "Kolhapur").slice(-3), "पूर");
+    assert.equal(I18N.translit("mr", "Malegaon").slice(-3), "गाव");
+    assert.equal(I18N.translit("hi", "Malegaon").slice(-4), "गांव");
+    assert.equal(I18N.translit("mr", "Khurd"), "खुर्द");
+    assert.equal(I18N.translit("mr", "Budruk"), "बुद्रुक");
+  });
+
+  it("writes a word-final i long and has no nukta letters", () => {
+    assert.ok(I18N.translit("mr", "Ratnagiri").endsWith("री"));
+    assert.doesNotMatch(I18N.translit("mr", "Faizpur"), /\u093c|[\u0958-\u095f]/);
   });
 });
 
