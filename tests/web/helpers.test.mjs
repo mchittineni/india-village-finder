@@ -52,6 +52,18 @@ describe("i18n", () => {
 });
 
 describe("Marathi transliteration", () => {
+  for (const [word, native] of [
+    ["Wadi", "वाडी"],
+    ["Khed", "खेड"],
+    ["Peth", "पेठ"],
+    ["Gaon", "गाव"]
+  ]) {
+    it(`uses the place spelling for ${word} alone and in a longer name`, () => {
+      assert.equal(I18N.translit("mr", word), native);
+      assert.equal(I18N.translit("mr", word + " Khurd"), native + " खुर्द");
+    });
+  }
+
   it("uses Marathi suffixes and word spellings, not the Hindi ones", () => {
     assert.equal(I18N.translit("mr", "Kolhapur").slice(-3), "पूर");
     assert.equal(I18N.translit("mr", "Malegaon").slice(-3), "गाव");

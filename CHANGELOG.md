@@ -36,6 +36,9 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **Marathi village names** (#246). Wadi, Khed, Peth and Gaon now use their
+  Marathi place-name spellings when they appear as whole words on the map
+  and in the Maharashtra CSV.
 - **Villages in Mumbai Suburban did not open** (#244). A village with no known
   location now opens without a pin, and leaves out the tools that need one.
 - **"Near me" in Mumbai opened a village in another district** (#245). It now
