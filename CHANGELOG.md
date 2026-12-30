@@ -36,6 +36,10 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **Villages in Mumbai Suburban did not open** (#244). A village with no known
+  location now opens without a pin, and leaves out the tools that need one.
+- **"Near me" in Mumbai opened a village in another district** (#245). It now
+  stays in the district you are in, and says so when that district has no villages.
 - **Clearing the search hid the open village** (#234). The panel went back to the
   mandal's list; it now returns to the village you had open.
 - **Weather could stay a day old in an open tab** (#236). A saved forecast is now
