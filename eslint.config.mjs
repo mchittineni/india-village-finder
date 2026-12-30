@@ -3,7 +3,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 
-const STATES = ["andhra_pradesh", "telangana", "karnataka", "tamil_nadu", "kerala"];
+const STATES = ["andhra_pradesh", "telangana", "karnataka", "tamil_nadu", "kerala", "maharashtra"];
 
 export default [
   {
