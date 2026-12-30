@@ -6,7 +6,7 @@ on:
       state:
         description: "State to index (or all)"
         type: choice
-        options: [all, andhra_pradesh, telangana, karnataka, tamil_nadu]
+        options: [all, andhra_pradesh, telangana, karnataka, tamil_nadu, maharashtra]
         default: all
       force:
         description: Rebuild even if the cadastre and village data are unchanged
@@ -41,6 +41,9 @@ jobs:
           - slug: tamil_nadu
             url: https://github.com/ramSeraph/indian_cadastrals/releases/download/tamil-nadu/TNGIS_TN_Cadastrals.pmtiles
             layer: TNGIS_TN_Cadastrals
+          - slug: maharashtra
+            url: https://github.com/ramSeraph/indian_cadastrals/releases/download/maharashtra/MRSAC_Cadastrals.pmtiles
+            layer: MRSAC_Cadastrals
 
     steps:
       - name: Check state filter

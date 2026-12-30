@@ -6,7 +6,7 @@ on:
       state:
         description: "State(s) to regenerate"
         type: choice
-        options: [all, ap, tg, ka, tn, kl]
+        options: [all, ap, tg, ka, tn, kl, mh]
         default: all
       beam:
         description: "IndicXlit beam width (higher = better, slower)"
@@ -48,8 +48,8 @@ jobs:
           XLIT_STATE: ${{ inputs.state || 'all' }}
         run: |
           # keep in sync with scraper/config.py STATES
-          declare -A SLUG=( [ap]=andhra_pradesh [tg]=telangana [ka]=karnataka [tn]=tamil_nadu [kl]=kerala )
-          if [ "$XLIT_STATE" = "all" ]; then KEYS="ap tg ka tn kl"; else KEYS="$XLIT_STATE"; fi
+          declare -A SLUG=( [ap]=andhra_pradesh [tg]=telangana [ka]=karnataka [tn]=tamil_nadu [kl]=kerala [mh]=maharashtra )
+          if [ "$XLIT_STATE" = "all" ]; then KEYS="ap tg ka tn kl mh"; else KEYS="$XLIT_STATE"; fi
           json="["
           for k in $KEYS; do
             [ -n "${SLUG[$k]:-}" ] || { echo "unknown state: $k" >&2; exit 1; }

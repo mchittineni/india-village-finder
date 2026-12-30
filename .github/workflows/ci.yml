@@ -86,7 +86,7 @@ jobs:
           set -e
           for f in scraper/web_template/*; do
             name=$(basename "$f")
-            for state in andhra_pradesh telangana karnataka tamil_nadu kerala; do
+            for state in andhra_pradesh telangana karnataka tamil_nadu kerala maharashtra; do
               cmp -s "$f" "$state/web/$name" || {
                 echo "::error file=$state/web/$name::out of sync with scraper/web_template/$name (edit the template, then copy)"
                 exit 1

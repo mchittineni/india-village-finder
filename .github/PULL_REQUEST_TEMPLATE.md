@@ -19,7 +19,7 @@ Closes #<!-- issue number, if any -->
 - [ ] `npm run check` passes locally (formatting, ESLint + Ruff, JS + Python tests)
 - [ ] For UI changes, the browser tests pass: `npm run test:e2e`
 - [ ] UI changes were made in **`scraper/web_template/`** (not the generated `*/web/` copies)
-- [ ] New UI strings are in **all seven** languages in `i18n.js`, and new controls meet the
+- [ ] New UI strings are in **all eight** languages in `i18n.js`, and new controls meet the
       accessibility floor (≥44 px tap target, visible focus, translated `aria-label`)
 - [ ] I regenerated outputs if needed (`python scraper/pipeline.py --offline --no-verify`) or
       copied `scraper/web_template/` into every `<state>/web/`
