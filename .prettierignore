@@ -20,6 +20,7 @@ telangana/web/
 karnataka/web/
 tamil_nadu/web/
 kerala/web/
+maharashtra/web/
 
 # Python is formatted by Black, not Prettier.
 *.py
