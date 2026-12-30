@@ -34,7 +34,8 @@ const STATES = [
   ["telangana", "te"],
   ["karnataka", "kn"],
   ["tamil_nadu", "ta"],
-  ["kerala", "ml"]
+  ["kerala", "ml"],
+  ["maharashtra", "mr"]
 ];
 // Overall floors, set a few points below current so a routine LGD data refresh
 // doesn't trip CI but a real engine regression does.

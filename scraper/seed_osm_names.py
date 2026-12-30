@@ -52,6 +52,7 @@ SCRIPT_RANGE = {
     "kn": (0x0C80, 0x0CFF),
     "ta": (0x0B80, 0x0BFF),
     "ml": (0x0D00, 0x0D7F),
+    "mr": (0x0900, 0x097F),
 }
 
 
@@ -185,7 +186,9 @@ def seed(state_codes, out_path: Path = OSM_NAMES_FILE) -> tuple[dict, list[str]]
 
 def main():
     ap = argparse.ArgumentParser(description="Seed native place names from OpenStreetMap")
-    ap.add_argument("--state", default="all", help="ap | tg | ka | tn | kl | all (default: all)")
+    ap.add_argument(
+        "--state", default="all", help="ap | tg | ka | tn | kl | mh | all (default: all)"
+    )
     args = ap.parse_args()
     codes = resolve_codes(args.state)
     _, failed = seed(codes)

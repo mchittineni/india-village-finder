@@ -235,6 +235,47 @@ STATES: dict[int, dict] = {
             },
         },
     },
+    27: {
+        "name": "Maharashtra",
+        "slug": "maharashtra",
+        "lang": "mr",
+        "iso": "IN-MH",
+        "accent": "#7c3aed",
+        "accentSoft": "#f1ebfe",
+        "division": "taluk",
+        # Cadastral parcels — Maharashtra MRSAC extract (CC0) via ramSeraph,
+        # mirrored to R2 (mirror-cadastrals.yml). VINCODE is the LGD village code
+        # (as a string), so the app highlights a selected village by code like
+        # Karnataka. PIN is the plot (survey / gat) number, not a postal code; it
+        # is space-padded and the app trims it.
+        "cadastre": {
+            "url": (
+                "https://pub-f9d4d8c3e04d4318832ab39d095575b6.r2.dev/" "MRSAC_Cadastrals.pmtiles"
+            ),
+            "sourceLayer": "MRSAC_Cadastrals",
+            "minZoom": 11,
+            "tileMaxZoom": 13,
+            "fields": {
+                "survey": "PIN",
+                "village": "VIL_NAME",
+                "villageCode": "VINCODE",
+                "mandal": "THENAME",
+                "district": "DTENAME",
+                "id": ["OBJECTID"],
+            },
+            "attribution": (
+                "Cadastre &copy; MRSAC (Maharashtra, CC0) via "
+                '<a href="https://github.com/ramSeraph/indian_cadastrals" '
+                'target="_blank" rel="noopener">datameet/ramSeraph</a>'
+            ),
+            # Mahabhunakasha village-map viewer (no URL prefill; the app copies
+            # the parcel identifiers first).
+            "fmb": {
+                "name": "Mahabhunakasha",
+                "url": "https://mahabhunakasha.mahabhumi.gov.in/",
+            },
+        },
+    },
 }
 
 # Friendly aliases → LGD code, accepted by every script's --state flag.
@@ -254,6 +295,8 @@ ALIAS: dict[str, int] = {
     "tamil": 33,
     "kl": 32,
     "kerala": 32,
+    "mh": 27,
+    "maharashtra": 27,
 }
 
 # All-state boundary vector tiles (tiles/boundaries.pmtiles, built by
@@ -281,7 +324,7 @@ BOUNDARY_TILES: dict = {
 # rendered by app.js initOverlays() into a Leaflet layers control. `labelKey`
 # is an i18n key (web_template/i18n.js). Verified anonymous + HTTPS 2026-07:
 #  - Bhuvan RGNDWM groundwater prospects (lithology-geomorphology, classified
-#    by well depth/yield) for all four states in one overlay.
+#    by well depth/yield) for every covered state in one overlay.
 #  - ISRIC SoilGrids WRB most-probable soil class (250 m, CC-BY 4.0) — the
 #    NBSS&LUP soil WMS renders outline-only and lacks AP/TS, so SoilGrids is
 #    the usable classified soil layer. CGWB/India-WRIS endpoints are down
@@ -292,7 +335,7 @@ MAP_OVERLAYS: list[dict] = [
         "labelKey": "ov_gw",
         "url": "https://bhuvan-vec1.nrsc.gov.in/bhuvan/wms",
         "wms": {
-            "layers": "gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM,gw:KL_LGEOM",
+            "layers": "gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM,gw:KL_LGEOM,gw:MH_LGEOM",
             "format": "image/png",
             "transparent": True,
             "version": "1.1.1",
