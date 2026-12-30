@@ -30,11 +30,12 @@ STATES = [
     ("tamil_nadu", 33, "Tamil Nadu", (10_000, 25_000)),
     # Kerala's revenue villages are few and large — ~1.4k, not tens of thousands.
     ("kerala", 32, "Kerala", (1_000, 3_000)),
+    ("maharashtra", 27, "Maharashtra", (35_000, 50_000)),
 ]
 # The covered states lie roughly within this lon/lat box (generous margin).
-# Karnataka/Kerala reach the west coast (~74 E) and Tamil Nadu/Kerala reach
+# Maharashtra reaches ~72.6 E and ~22.1 N, and Tamil Nadu/Kerala reach
 # Kanyakumari (~8 N), so the box is wider/taller than AP/TG alone.
-BBOX = (74.0, 7.5, 86.5, 20.5)  # min_lon, min_lat, max_lon, max_lat
+BBOX = (72.5, 7.5, 86.5, 22.5)  # min_lon, min_lat, max_lon, max_lat
 GEO_COVERAGE_MIN = 0.80  # >=80% of regions should have a matching polygon
 
 # Unicode block per language script, for validating native-script output.
@@ -44,6 +45,7 @@ SCRIPT_RANGES = {
     "ta": (0x0B80, 0x0BFF),
     "ml": (0x0D00, 0x0D7F),
     "hi": (0x0900, 0x097F),
+    "mr": (0x0900, 0x097F),
 }
 
 
