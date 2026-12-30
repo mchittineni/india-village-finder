@@ -40,6 +40,7 @@ window.VF_I18N = (function () {
       loc_denied: "Location permission denied — search by name instead.",
       loc_unavailable: "Couldn’t get your location.",
       loc_outside: "You seem to be outside {state}.",
+      loc_no_villages: "{name} has no villages, so there is nothing to open here.",
       help_title: "How to find your village",
       help_1: "Type your village name in the search box above.",
       help_2: "Or tap your district on the map, then your {tier}.",
@@ -209,6 +210,7 @@ window.VF_I18N = (function () {
       loc_denied: "స్థాన అనుమతి నిరాకరించబడింది — పేరుతో వెతకండి.",
       loc_unavailable: "మీ స్థానం దొరకలేదు.",
       loc_outside: "మీరు {state} వెలుపల ఉన్నట్లున్నారు.",
+      loc_no_villages: "{name}‌లో గ్రామాలు లేవు, కాబట్టి ఇక్కడ తెరవడానికి ఏమీ లేదు.",
       help_title: "మీ గ్రామాన్ని ఎలా కనుగొనాలి",
       help_1: "పైన ఉన్న శోధన పెట్టెలో మీ గ్రామం పేరు టైప్ చేయండి.",
       help_2: "లేదా మ్యాప్‌లో మీ జిల్లాను, తర్వాత మీ {tier}ను నొక్కండి.",
@@ -377,6 +379,7 @@ window.VF_I18N = (function () {
       loc_denied: "लोकेशन की अनुमति नहीं मिली — नाम से खोजें।",
       loc_unavailable: "आपकी लोकेशन नहीं मिल सकी।",
       loc_outside: "आप {state} से बाहर लगते हैं।",
+      loc_no_villages: "{name} में कोई गाँव नहीं है, इसलिए यहाँ खोलने के लिए कुछ नहीं है।",
       help_title: "अपना गाँव कैसे खोजें",
       help_1: "ऊपर खोज बॉक्स में अपने गाँव का नाम लिखें।",
       help_2: "या मानचित्र पर अपना ज़िला, फिर अपना {tier} दबाएँ।",
@@ -545,6 +548,7 @@ window.VF_I18N = (function () {
       loc_denied: "ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ — ಹೆಸರಿನಿಂದ ಹುಡುಕಿ.",
       loc_unavailable: "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ.",
       loc_outside: "ನೀವು {state} ಹೊರಗೆ ಇದ್ದಂತೆ ತೋರುತ್ತದೆ.",
+      loc_no_villages: "{name} ನಲ್ಲಿ ಗ್ರಾಮಗಳಿಲ್ಲ, ಆದ್ದರಿಂದ ಇಲ್ಲಿ ತೆರೆಯಲು ಏನೂ ಇಲ್ಲ.",
       help_title: "ನಿಮ್ಮ ಗ್ರಾಮವನ್ನು ಹೇಗೆ ಹುಡುಕುವುದು",
       help_1: "ಮೇಲಿನ ಹುಡುಕಾಟ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ನಿಮ್ಮ ಗ್ರಾಮದ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ.",
       help_2: "ಅಥವಾ ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಜಿಲ್ಲೆ, ನಂತರ ನಿಮ್ಮ {tier} ಒತ್ತಿ.",
@@ -713,6 +717,7 @@ window.VF_I18N = (function () {
       loc_denied: "مقام کی اجازت نہیں ملی — نام سے تلاش کریں۔",
       loc_unavailable: "آپ کا مقام نہیں مل سکا۔",
       loc_outside: "لگتا ہے آپ {state} سے باہر ہیں۔",
+      loc_no_villages: "{name} میں کوئی گاؤں نہیں ہے، اس لیے یہاں کھولنے کے لیے کچھ نہیں ہے۔",
       help_title: "اپنا گاؤں کیسے تلاش کریں",
       help_1: "اوپر تلاش کے خانے میں اپنے گاؤں کا نام لکھیں۔",
       help_2: "یا نقشے پر اپنا ضلع، پھر اپنا {tier} دبائیں۔",
@@ -881,6 +886,7 @@ window.VF_I18N = (function () {
       loc_denied: "இருப்பிட அனுமதி மறுக்கப்பட்டது — பெயரால் தேடுங்கள்.",
       loc_unavailable: "உங்கள் இருப்பிடத்தைப் பெற முடியவில்லை.",
       loc_outside: "நீங்கள் {state} மாநிலத்திற்கு வெளியே இருப்பது போல் தெரிகிறது.",
+      loc_no_villages: "{name} இல் கிராமங்கள் இல்லை, எனவே இங்கே திறக்க எதுவும் இல்லை.",
       help_title: "உங்கள் கிராமத்தை எப்படி கண்டுபிடிப்பது",
       help_1: "மேலே உள்ள தேடல் பெட்டியில் உங்கள் கிராமத்தின் பெயரைத் தட்டச்சு செய்யுங்கள்.",
       help_2: "அல்லது வரைபடத்தில் உங்கள் மாவட்டத்தை, பிறகு உங்கள் {tier}-ஐத் தட்டுங்கள்.",
@@ -1050,6 +1056,7 @@ window.VF_I18N = (function () {
       loc_denied: "സ്ഥാന അനുമതി നിഷേധിച്ചു — പേര് ഉപയോഗിച്ച് തിരയുക.",
       loc_unavailable: "നിങ്ങളുടെ സ്ഥാനം ലഭിച്ചില്ല.",
       loc_outside: "നിങ്ങൾ {state}-ന് പുറത്താണെന്ന് തോന്നുന്നു.",
+      loc_no_villages: "{name}-ൽ ഗ്രാമങ്ങളില്ല, അതിനാൽ ഇവിടെ തുറക്കാൻ ഒന്നുമില്ല.",
       help_title: "നിങ്ങളുടെ ഗ്രാമം എങ്ങനെ കണ്ടെത്താം",
       help_1: "മുകളിലെ തിരയൽ ബോക്സിൽ നിങ്ങളുടെ ഗ്രാമത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക.",
       help_2: "അല്ലെങ്കിൽ മാപ്പിൽ നിങ്ങളുടെ ജില്ല, തുടർന്ന് നിങ്ങളുടെ {tier} ടാപ്പ് ചെയ്യുക.",
@@ -1218,6 +1225,7 @@ window.VF_I18N = (function () {
       loc_denied: "स्थानाची परवानगी नाकारली — त्याऐवजी नावाने शोधा.",
       loc_unavailable: "तुमचे स्थान मिळू शकले नाही.",
       loc_outside: "तुम्ही {state} बाहेर आहात असे दिसते.",
+      loc_no_villages: "{name} मध्ये गावे नाहीत, त्यामुळे येथे उघडण्यासाठी काही नाही.",
       help_title: "तुमचे गाव कसे शोधायचे",
       help_1: "वरील शोध चौकटीत तुमच्या गावाचे नाव लिहा.",
       help_2: "किंवा नकाशावर तुमचा जिल्हा, नंतर तुमचा {tier} निवडा.",
@@ -1653,8 +1661,6 @@ window.VF_I18N = (function () {
       }
     }
     if (prev === "cons" && dravidian) out += virama;
-    // Marathi spelling makes a word-final i / u long (Ratnagiri → रत्नागिरी).
-    if (mar) out = out.replace(/ि$/, "ी").replace(/ु$/, "ू");
     // Malayalam writes word-final nasals/liquids as chillu letters (ർ ൻ ൽ …)
     // and a final m as the anusvara — also correct before a rendered suffix
     // (മനൽ + കര), so applying per rendered chunk is safe.
@@ -1773,6 +1779,11 @@ window.VF_I18N = (function () {
     return b.length - a.length;
   });
 
+  // Fill missing Marathi endings from the shared Devanagari column.
+  MORPHKEYS.forEach(function (suffix) {
+    var hindi = MORPH[suffix][SCRIPT_IDX.hi];
+    if (hindi && !MORPH_MR[suffix]) MORPH_MR[suffix] = hindi;
+  });
   var MORPHKEYS_MR = Object.keys(MORPH_MR).sort(function (a, b) {
     return b.length - a.length;
   });
@@ -1785,16 +1796,16 @@ window.VF_I18N = (function () {
    */
   function renderMarathi(lw) {
     if (Object.prototype.hasOwnProperty.call(WORD_MR, lw)) return WORD_MR[lw];
+    if (Object.prototype.hasOwnProperty.call(MORPH_MR, lw)) return MORPH_MR[lw];
     for (var i = 0; i < MORPHKEYS_MR.length; i++) {
       var suf = MORPHKEYS_MR[i];
       if (lw.length > suf.length + 1 && lw.slice(-suf.length) === suf) {
         var stem = lw.slice(0, -suf.length);
-        // The stem isn't word-final, so its last i / u stays short.
-        var out = renderIndic(tokenize(stem), "mr").replace(/ी$/, "ि").replace(/ू$/, "ु");
-        return out + MORPH_MR[suf];
+        return renderIndic(tokenize(stem), "mr") + MORPH_MR[suf];
       }
     }
-    return renderIndic(tokenize(lw), "mr");
+    // Only a word-final short i / u is lengthened (Ratnagiri → रत्नागिरी).
+    return renderIndic(tokenize(lw), "mr").replace(/ि$/, "ी").replace(/ु$/, "ू");
   }
 
   /**

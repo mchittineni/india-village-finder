@@ -52,12 +52,37 @@ describe("i18n", () => {
 });
 
 describe("Marathi transliteration", () => {
+  it("uses shared Devanagari suffixes when Marathi has no override", () => {
+    assert.equal(I18N.translit("mr", "Rajupalem"), "रजुपालेम");
+    assert.equal(I18N.translit("mr", "Kothagudem"), "कोथगूडेम");
+    assert.equal(I18N.translit("mr", "Malegaon").slice(-3), "गाव");
+  });
+
+  for (const [word, native] of [
+    ["Wadi", "वाडी"],
+    ["Khed", "खेड"],
+    ["Peth", "पेठ"],
+    ["Gaon", "गाव"]
+  ]) {
+    it(`uses the place spelling for ${word} alone and in a longer name`, () => {
+      assert.equal(I18N.translit("mr", word), native);
+      assert.equal(I18N.translit("mr", word + " Khurd"), native + " खुर्द");
+    });
+  }
+
   it("uses Marathi suffixes and word spellings, not the Hindi ones", () => {
     assert.equal(I18N.translit("mr", "Kolhapur").slice(-3), "पूर");
     assert.equal(I18N.translit("mr", "Malegaon").slice(-3), "गाव");
     assert.equal(I18N.translit("hi", "Malegaon").slice(-4), "गांव");
     assert.equal(I18N.translit("mr", "Khurd"), "खुर्द");
     assert.equal(I18N.translit("mr", "Budruk"), "बुद्रुक");
+  });
+
+  it("preserves vowel length before a Marathi suffix", () => {
+    assert.equal(I18N.translit("mr", "Deegaon"), "दीगाव");
+    assert.equal(I18N.translit("mr", "Doogaon"), "दूगाव");
+    assert.equal(I18N.translit("mr", "Digaon"), "दिगाव");
+    assert.equal(I18N.translit("mr", "Shirpur"), "शिरपूर");
   });
 
   it("writes a word-final i long and has no nukta letters", () => {
