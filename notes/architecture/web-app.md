@@ -13,14 +13,14 @@ via the generated `config.js` (`window.VF_CONFIG`).
 | Module       | Global       | Does                                                                                   |
 | ------------ | ------------ | -------------------------------------------------------------------------------------- |
 | `app.js`     | —            | map + base layers, search, drill-down panels, village detail view, Near me, deep links |
-| `i18n.js`    | `VF_I18N`    | 7-language DICT (en/te/hi/kn/ta/ml/ur) + transliteration engine                        |
+| `i18n.js`    | `VF_I18N`    | 8-language DICT (en/te/hi/kn/ta/ml/mr/ur) + transliteration engine                     |
 | `nearby.js`  | `VF_NEARBY`  | Overpass civic-services lookup                                                         |
 | `weather.js` | `VF_WEATHER` | Open-Meteo current + 7-day forecast ([[open-meteo]])                                   |
 | `mandi.js`   | `VF_MANDI`   | mandi snapshot loader + LGD↔Agmarknet district fuzzy match ([[agmarknet-mandi]])       |
 | `schemes.js` | `VF_SCHEMES` | farmer-schemes snapshot loader/filter ([[myscheme]])                                   |
 | `soil.js`    | `VF_SOIL`    | SoilGrids point profile + agronomic classification ([[soilgrids]])                     |
 
-Cadastre (all five states): MapLibre GL + PMTiles inside Leaflet, streamed from R2
+Cadastre (all six states): MapLibre GL + PMTiles inside Leaflet, streamed from R2
 ([[cadastre-ramseraph]]).
 
 ## Patterns to preserve
@@ -59,5 +59,5 @@ Cadastre (all five states): MapLibre GL + PMTiles inside Leaflet, streamed from 
 - **Stale mandi prices:** the mandi panel shows an "out of date" banner
   (`#mp-stale`) when the snapshot is more than `MANDI_STALE_DAYS` (2) days old,
   using `VF_MANDI.ageDays()`.
-- All user-visible strings go through `t()`: add keys to **all seven** languages
+- All user-visible strings go through `t()`: add keys to **all eight** languages
   (`scraper/tests/test_i18n_parity.py` fails otherwise).
