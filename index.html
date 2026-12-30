@@ -3,10 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Village Finder — Andhra Pradesh, Telangana, Karnataka, Tamil Nadu &amp; Kerala</title>
+    <title>
+      Village Finder — Andhra Pradesh, Telangana, Karnataka, Tamil Nadu, Kerala &amp; Maharashtra
+    </title>
     <meta
       name="description"
-      content="Interactive maps and search for every village in Andhra Pradesh, Telangana, Karnataka, Tamil Nadu and Kerala — with weather, soil profile, mandi prices, government schemes and land parcels per village. Data from the Local Government Directory (LGD)."
+      content="Interactive maps and search for every village in Andhra Pradesh, Telangana, Karnataka, Tamil Nadu, Kerala and Maharashtra — with weather, soil profile, mandi prices, government schemes and land parcels per village. Data from the Local Government Directory (LGD)."
     />
     <link
       rel="icon"
@@ -23,6 +25,7 @@
         --ka: #d97706;
         --tn: #dc2626;
         --kl: #0d9488;
+        --mh: #7c3aed;
       }
       * {
         box-sizing: border-box;
@@ -204,11 +207,20 @@
       .card.kl {
         border-color: #bfe8e2;
       }
+      .card.mh {
+        border-color: #bfe8e2;
+      }
       .card.kl .bar {
         background: var(--kl);
       }
+      .card.mh .bar {
+        background: var(--mh);
+      }
       .card.kl:hover {
         border-color: var(--kl);
+      }
+      .card.mh:hover {
+        border-color: var(--mh);
       }
       .card .kicker {
         font-size: 0.8rem;
@@ -257,6 +269,9 @@
       .card.kl .stat .n {
         color: var(--kl);
       }
+      .card.mh .stat .n {
+        color: var(--mh);
+      }
       .card .stat .l {
         font-size: 0.8rem;
         color: var(--ink3);
@@ -285,6 +300,9 @@
       }
       .card.kl .go {
         color: var(--kl);
+      }
+      .card.mh .go {
+        color: var(--mh);
       }
       /* ---- feature grid ---- */
       .feats {
@@ -352,12 +370,13 @@
       <h1>Village Finder</h1>
       <p class="lede">
         Every village in <strong>Andhra Pradesh</strong>, <strong>Telangana</strong>,
-        <strong>Karnataka</strong>, <strong>Tamil Nadu</strong> and <strong>Kerala</strong> on an
-        interactive map — with the things a villager actually needs next to it: today's mandi
-        prices, weather, soil &amp; fertilizer guidance, government schemes and land parcels.
+        <strong>Karnataka</strong>, <strong>Tamil Nadu</strong>, <strong>Kerala</strong> and
+        <strong>Maharashtra</strong> on an interactive map — with the things a villager actually
+        needs next to it: today's mandi prices, weather, soil &amp; fertilizer guidance, government
+        schemes and land parcels.
       </p>
       <p class="total" id="total">
-        <b>80,368</b> villages across five states · updated <b>20Sep2026</b> from LGD
+        <b>1,25,174</b> villages across six states · updated <b>20Sep2026</b> from LGD
       </p>
 
       <h2 class="sec first">Choose your state</h2>
@@ -467,6 +486,27 @@
           </div>
           <span class="go">Open the map →</span>
         </a>
+
+        <a class="card mh" href="maharashtra/web/index.html">
+          <span class="bar"></span>
+          <div class="kicker"><span>State</span><span class="native">मराठी</span></div>
+          <h2>Maharashtra</h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="n" id="mh-d">35</div>
+              <div class="l">Districts</div>
+            </div>
+            <div class="stat">
+              <div class="n" id="mh-m">358</div>
+              <div class="l">Taluks</div>
+            </div>
+            <div class="stat">
+              <div class="n" id="mh-v">44,806</div>
+              <div class="l">Villages</div>
+            </div>
+          </div>
+          <span class="go">Open the map →</span>
+        </a>
       </div>
 
       <h2 class="sec">How it works</h2>
@@ -475,9 +515,9 @@
         <div class="step">
           <h3>Pick your state</h3>
           <p>
-            Open one of the five state maps above. You can switch state — or switch the whole UI
-            between 7 languages (English, తెలుగు, ಕನ್ನಡ, தமிழ், മലയാളം, हिन्दी, اردو) — from the top bar
-            at any time.
+            Open one of the six state maps above. You can switch state — or switch the whole UI
+            between 8 languages (English, తెలుగు, ಕನ್ನಡ, தமிழ், മലയാളം, मराठी, हिन्दी, اردو) — from the
+            top bar at any time.
           </p>
         </div>
         <div class="step">
@@ -642,7 +682,7 @@
               <path d="m13 21 4-9 4 9M14.5 18h5" /></svg
           ></span>
           <div>
-            <b>7-language interface</b>
+            <b>8-language interface</b>
             <span class="src">Native-script village names included</span>
           </div>
         </div>
@@ -731,7 +771,8 @@
           load("telangana", "tg"),
           load("karnataka", "ka"),
           load("tamil_nadu", "tn"),
-          load("kerala", "kl")
+          load("kerala", "kl"),
+          load("maharashtra", "mh")
         ]);
         const tot = states.reduce((s, st) => s + ((st && st.c.villages) || 0), 0);
         const date = (states.find((st) => st && st.date) || {}).date || "";
@@ -742,7 +783,7 @@
           bTot.textContent = inr(tot);
           const bDate = document.createElement("b");
           bDate.textContent = date;
-          totEl.append(bTot, " villages across five states · updated ", bDate, " from LGD");
+          totEl.append(bTot, " villages across six states · updated ", bDate, " from LGD");
         }
       })();
     </script>
