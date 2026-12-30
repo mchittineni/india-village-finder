@@ -35,11 +35,11 @@ ROOT = HERE.parent
 RAW = HERE / ".cache" / "raw"
 
 GEONAMES_URL = "https://download.geonames.org/export/dump/IN.zip"
-# Bounding box covering AP + Telangana + Karnataka + Tamil Nadu (generous) — filters
-# GeoNames noise from other states. Karnataka reaches the west coast (~74°E) and
+# Bounding box covering every state in config.STATES (generous) — filters
+# GeoNames noise from other states. Maharashtra reaches ~72.6°E / ~22.1°N and
 # Tamil Nadu reaches Kanyakumari (~8°N), so the box is wider than AP/TG alone; the
 # per-village mandal-proximity check still gates matches.
-BBOX = (74.0, 7.5, 86.5, 20.5)  # min_lon, min_lat, max_lon, max_lat
+BBOX = (72.5, 7.5, 86.5, 22.5)  # min_lon, min_lat, max_lon, max_lat
 MATCH_DEG = 0.20  # ~22 km: keep a name match only this close to its mandal
 
 
@@ -145,7 +145,9 @@ def enrich(state_code: int, geo_idx) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--state", default="both", help="ap | tg | ka | tn | kl | all (alias: both)")
+    ap.add_argument(
+        "--state", default="both", help="ap | tg | ka | tn | kl | mh | all (alias: both)"
+    )
     args = ap.parse_args()
     print("[geonames] loading place index ...")
     geo_idx = load_geonames()

@@ -28,7 +28,7 @@ Install (separate from the normal pipeline deps)
 Run
 ---
     python scraper/enrich_native_names.py                # all states -> names_translit.json
-    python scraper/enrich_native_names.py --state ka     # one state (ap|tg|ka|tn|kl)
+    python scraper/enrich_native_names.py --state ka     # one state (ap|tg|ka|tn|kl|mh)
     python scraper/enrich_native_names.py --regions      # district/mandal/state -> regions_native.json
     python scraper/enrich_native_names.py --eval         # score vs LGD gold, write nothing
 
@@ -65,7 +65,7 @@ ROOT = HERE.parent  # Village Finder/
 CACHE_FILE = Path(os.environ.get("INDICXLIT_CACHE", str(HERE / ".cache" / "indicxlit_cache.json")))
 
 # slug -> language script, and alias -> slug, both from the shared registry
-# (scraper/config.py). IndicXlit supports te/kn/ta/ml.
+# (scraper/config.py). IndicXlit supports te/kn/ta/ml/mr.
 STATES = LANG_BY_SLUG
 ALIAS = {alias: SLUG_BY_CODE[code] for alias, code in _CODE_ALIAS.items()}
 
@@ -76,6 +76,7 @@ STATE_NATIVE = {
     "karnataka": "ಕರ್ನಾಟಕ",
     "tamil_nadu": "தமிழ்நாடு",
     "kerala": "കേരളം",
+    "maharashtra": "महाराष्ट्र",
 }
 
 # Unicode block per script — used to keep only genuine native-script output.
@@ -85,6 +86,7 @@ SCRIPT_RANGE = {
     "ta": (0x0B80, 0x0BFF),
     "ml": (0x0D00, 0x0D7F),
     "hi": (0x0900, 0x097F),
+    "mr": (0x0900, 0x097F),
 }
 
 # Common single-letter prefixes in Indian village names (e.g. "A.Kothapalle" -> "ఎ.కొత్తపల్లె").
@@ -162,6 +164,26 @@ INITIAL_PREFIXES = {
         "S": "എസ്",
         "T": "ടി",
         "V": "വി",
+    },
+    "mr": {
+        "A": "ए",
+        "B": "बी",
+        "C": "सी",
+        "D": "डी",
+        "E": "ई",
+        "G": "जी",
+        "H": "एच",
+        "J": "जे",
+        "K": "के",
+        "L": "एल",
+        "M": "एम",
+        "N": "एन",
+        "P": "पी",
+        "R": "आर",
+        "S": "एस",
+        "T": "टी",
+        "V": "व्ही",
+        "Y": "वाय",
     },
 }
 
@@ -486,7 +508,9 @@ def main():
     ap = argparse.ArgumentParser(
         description="Neural (IndicXlit) native village names — generate or evaluate"
     )
-    ap.add_argument("--state", default="all", help="all | ap | tg | ka | tn | kl  (default: all)")
+    ap.add_argument(
+        "--state", default="all", help="all | ap | tg | ka | tn | kl | mh  (default: all)"
+    )
     ap.add_argument("--beam", type=int, default=4, help="IndicXlit beam width (default 4)")
     ap.add_argument(
         "--eval",

@@ -91,6 +91,7 @@ SCRIPT_RANGE = {
     "ta": (0x0B80, 0x0BFF),  # Tamil
     "ml": (0x0D00, 0x0D7F),  # Malayalam
     "hi": (0x0900, 0x097F),  # Devanagari
+    "mr": (0x0900, 0x097F),  # Marathi (Devanagari)
 }
 
 
@@ -688,9 +689,9 @@ def check_village_count(cfg, new: int, old: int | None, force: bool = False) -> 
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(
-        description="Build AP/Telangana/Karnataka/Tamil Nadu/Kerala village datasets + web apps"
+        description="Build AP/Telangana/Karnataka/Tamil Nadu/Kerala/Maharashtra village datasets + web apps"
     )
-    ap.add_argument("--state", choices=["ap", "tg", "ka", "tn", "kl", "both"], default="both")
+    ap.add_argument("--state", choices=["ap", "tg", "ka", "tn", "kl", "mh", "both"], default="both")
     ap.add_argument("--offline", action="store_true", help="reuse already-extracted raw CSVs")
     ap.add_argument("--no-verify", action="store_true", help="skip live LGD cross-check")
     ap.add_argument(
