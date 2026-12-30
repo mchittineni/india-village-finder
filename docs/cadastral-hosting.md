@@ -1,6 +1,6 @@
 # Cadastral (land-parcel) layer: data hosting
 
-The cadastral layers of all five states render individual
+The cadastral layers of all six states render individual
 land parcels (with survey numbers) from per-state **PMTiles** archives, streamed
 to the browser via HTTP **range requests**; the client only downloads the tiles
 for the current view (tens of KB), never the whole file.
@@ -13,13 +13,14 @@ for the current view (tens of KB), never the whole file.
   | Karnataka      | `KGISMAPS_KN_Cadastrals.pmtiles`       | ~1042 MB | Karnataka GIS (KGIS)                 |
   | Tamil Nadu     | `TNGIS_TN_Cadastrals.pmtiles`          | ~824 MB  | Tamil Nadu GIS (TNGIS)               |
   | Kerala         | `Bhuvan_Kerala_Cadastrals.pmtiles`     | ~143 MB  | Bhuvan (NRSC/ISRO)                   |
+  | Maharashtra    | `MRSAC_Cadastrals.pmtiles`             | ~1231 MB | Maharashtra Remote Sensing (MRSAC)   |
 - **Configured in:** `scraper/config.py` → `STATES[<code>]["cadastre"]` (each
   block sets `url`, `sourceLayer` and a per-source `fields` key map; propagated to
   each state's `web/config.js` as `VF_CONFIG.cadastre`).
 - **Field schemas differ per source agency.** APSAC and TRACGIS tiles carry place
   names, so the app highlights a selected village's parcels **by name**; KGIS and
   TNGIS tiles carry only codes but include the **LGD village code**, so Karnataka
-  and Tamil Nadu highlight **by code** (`fields.villageCode`) and their popups show
+  and Tamil Nadu highlight **by code** (`fields.villageCode`; so does Maharashtra's MRSAC `VINCODE`) and their popups show
   just the survey number. Bhuvan's Kerala tiles carry **only the survey number**,
   so Kerala renders the layer and tap popups without per-village highlight (and
   `build_parcels_index.py` skips it). Each block's `fields` maps the source's tile
@@ -36,13 +37,13 @@ the bucket's public `r2.dev` origin. The mirror runs in CI; see below.
 
 ## Mirror via CI (primary path)
 
-`.github/workflows/mirror-cadastrals.yml` mirrors **all five states** from the
+`.github/workflows/mirror-cadastrals.yml` mirrors **all six states** from the
 upstream releases into R2 (fits the "run heavy transfers in Actions, not on a
 laptop" convention). It requires these repo **secrets**: `R2_ACCOUNT_ID`,
 `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
 
 - **Matrix, per state.** Each state (`andhra-pradesh`, `telangana`, `karnataka`,
-  `tamil-nadu`, `kerala`)
+  `tamil-nadu`, `kerala`, `maharashtra`)
   is an independent matrix leg (`fail-fast: false`), so one state's outage never
   cancels the others. Manual dispatch can target one state via the **only_state**
   input or all of them.
@@ -64,7 +65,7 @@ laptop" convention). It requires these repo **secrets**: `R2_ACCOUNT_ID`,
 
 1. **Create a bucket**, e.g. `village-finder-cadastrals`, and set the four secrets.
 2. **Run the workflow** (Actions → mirror-cadastrals → Run workflow, `only_state:
-all`, `force: true` the first time) to upload all five PMTiles.
+all`, `force: true` the first time) to upload all six PMTiles.
 3. **Expose it publicly**: enable the bucket's **public r2.dev** URL (R2 →
    bucket → Settings → Public access), or attach a **custom domain**. This gives
    an origin like `https://pub-<hash>.r2.dev`.
