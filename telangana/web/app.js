@@ -2421,7 +2421,8 @@
   /**
    * Pin the selected village at its precise GeoNames point when we have a
    * confident one, otherwise at the centre of its mandal, label it on the map
-   * and open the village detail view in the side panel.
+   * and open the village detail view in the side panel. With no location at all
+   * the panel opens without a pin.
    * @param {VillageRow} row  The village record.
    * @param {Mandal} m  The parent mandal.
    * @returns {void}
@@ -2447,7 +2448,11 @@
     var mvb = lyr ? lyr.getBounds() : btBoundsOf("m", m.c);
     var center = precise ? L.latLng(precise[0], precise[1]) : mvb ? mvb.getCenter() : null;
     if (!center) {
-      toast(t("loc_missing", { name: vname(row) }));
+      // No point and no mandal shape (e.g. Mumbai Suburban, #244): open the
+      // village without a pin; the panel leaves out what needs a location.
+      view.v = row;
+      setHash(row[2]);
+      renderVillagePanel(row, m, null, false, t("loc_missing", { name: vname(row) }));
       return;
     }
     marker = L.marker(center, {
@@ -2518,7 +2523,8 @@
    * directions, share). Tile results open in place below the grid.
    * @param {VillageRow} row  The village record.
    * @param {Mandal} m  Its mandal/taluk.
-   * @param {Object} center  Leaflet LatLng used for point lookups.
+   * @param {?Object} center  Leaflet LatLng used for point lookups, or null when
+   *   the location is unknown (tools that need one are then left out).
    * @param {boolean} precise  Whether `center` is the village itself (vs. its mandal).
    * @param {string} note  Location-accuracy note.
    * @returns {void}
@@ -2561,10 +2567,10 @@
     var grid = el("div", "vd-grid");
     var out = el("div", "vd-out");
     out.setAttribute("aria-live", "polite");
-    var lat = center.lat,
-      lng = center.lng;
+    var lat = center ? center.lat : null,
+      lng = center ? center.lng : null;
     var tiles = [];
-    if (window.VF_WEATHER)
+    if (center && window.VF_WEATHER)
       tiles.push({
         k: "weather",
         label: t("wx_btn"),
@@ -2580,7 +2586,7 @@
           );
         }
       });
-    if (window.VF_SOIL)
+    if (center && window.VF_SOIL)
       tiles.push({
         k: "soil",
         label: t("soil_btn"),
@@ -2606,7 +2612,7 @@
       });
     if (window.VF_SCHEMES && CFG.schemes && CFG.schemes.url)
       tiles.push({ k: "schemes", label: t("sch_btn"), act: openSchemes });
-    if (window.VF_NEARBY)
+    if (center && window.VF_NEARBY)
       tiles.push({
         k: "nearby",
         label: t("nb_find"),
@@ -2622,7 +2628,7 @@
           );
         }
       });
-    if (CFG.cadastre && cadLayer && CAD_MATCHABLE)
+    if ((center || parcelIndex[row[2]]) && CFG.cadastre && cadLayer && CAD_MATCHABLE)
       tiles.push({
         k: "parcels",
         label: t("show_parcels"),
@@ -2789,8 +2795,9 @@
   /**
    * Locate the user, drop a "you are here" dot, and open their mandal/taluk
    * (point-in-polygon) with the closest village that has a known point
-   * pre-selected. Falls back to the closest known village when no boundary
-   * contains the point (e.g. boundary tiles mode).
+   * pre-selected. With no mandal shape around the point, stays inside its
+   * district. Falls back to the closest known village when no boundary contains
+   * the point (e.g. boundary tiles mode).
    * @returns {void}
    */
   function nearMe() {
@@ -2821,14 +2828,34 @@
             }
             return false;
           });
-          // Closest village with a known point — inside your mandal when we
-          // found one, else anywhere in the state (within ~25 km).
+          // No mandal shape here: the district shape still says where you are,
+          // so never offer a village from another district (#245).
+          var dFeat = null;
+          if (mIdx == null)
+            ((geoD && geoD.features) || []).some(function (f) {
+              if (inGeom(lng, lat, f.geometry)) dFeat = f;
+              return !!dFeat;
+            });
+          var dHere = dFeat ? dByCode[dFeat.properties.c] : null;
+          if (dFeat && !dHere) {
+            // A district with no villages in LGD (Mumbai city).
+            toast(
+              t("loc_no_villages", {
+                name: rn(dFeat.properties.c, dFeat.properties.n, "districts")
+              })
+            );
+            map.setView([lat, lng], 12);
+            return;
+          }
+          // Closest village with a known point — inside your mandal or district
+          // when we found one, else anywhere in the state (within ~25 km).
           var best = null,
             bestD = Infinity;
           [villagePoints, coords].forEach(function (src) {
             Object.keys(src).forEach(function (code) {
               var row = villageByCode[code] || villageByCode[+code];
               if (!row || (mIdx != null && row[1] !== mIdx)) return;
+              if (dHere && regions.mandals[row[1]].d !== dHere.i) return;
               var pt = src[code];
               var dd = d2(lat, lng, pt[0], pt[1]);
               if (dd < bestD) {
@@ -2840,13 +2867,17 @@
           if (mIdx == null && best && bestD > 0.05) best = null; // ~25 km
           if (!best && mIdx != null && (villagesByMandal[mIdx] || []).length === 1)
             best = villagesByMandal[mIdx][0];
-          if (mIdx == null && !best) {
+          if (mIdx == null && !best && !dHere) {
             toast(t("loc_outside", { state: sname() }));
             map.setView([lat, lng], 12);
             return;
           }
           clearSearchUI();
           if (isCompact()) setCollapsed(false);
+          if (mIdx == null && !best) {
+            selectDistrict(dHere);
+            return;
+          }
           var mm2 = regions.mandals[mIdx != null ? mIdx : best[1]];
           selectMandal(mm2, best ? best[2] : undefined);
         });
