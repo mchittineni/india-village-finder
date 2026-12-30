@@ -14,7 +14,7 @@ from pathlib import Path
 I18N = Path(__file__).resolve().parent.parent / "web_template" / "i18n.js"
 
 # The engine renders these languages; the DICT should cover the same set + en.
-LANGS = ("en", "te", "hi", "kn", "ur", "ta", "ml")
+LANGS = ("en", "te", "hi", "kn", "ur", "ta", "ml", "mr")
 
 
 def dict_blocks() -> dict[str, set[str]]:
