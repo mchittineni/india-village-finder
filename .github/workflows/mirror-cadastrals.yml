@@ -15,6 +15,7 @@ on:
           - karnataka
           - tamil-nadu
           - kerala
+          - maharashtra
         default: all
       force:
         description: Re-mirror even if upstream is unchanged
@@ -45,6 +46,8 @@ jobs:
             asset: TNGIS_TN_Cadastrals.pmtiles
           - state: kerala
             asset: Bhuvan_Kerala_Cadastrals.pmtiles
+          - state: maharashtra
+            asset: MRSAC_Cadastrals.pmtiles
 
     concurrency:
       group: mirror-cadastrals-${{ matrix.state }}

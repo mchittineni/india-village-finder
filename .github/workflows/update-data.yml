@@ -36,6 +36,7 @@ jobs:
           - { key: ka, slug: karnataka }
           - { key: tn, slug: tamil_nadu }
           - { key: kl, slug: kerala }
+          - { key: mh, slug: maharashtra }
 
     env:
       STATE_KEY: ${{ matrix.state.key }}

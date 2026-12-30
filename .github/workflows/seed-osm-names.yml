@@ -8,7 +8,7 @@ on:
       state:
         description: "State(s) to harvest"
         type: choice
-        options: [all, ap, tg, ka, tn, kl]
+        options: [all, ap, tg, ka, tn, kl, mh]
         default: all
 
 permissions:

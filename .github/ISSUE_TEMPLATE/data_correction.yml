@@ -16,7 +16,7 @@ body:
     id: state
     attributes:
       label: State
-      options: [Andhra Pradesh, Telangana]
+      options: [Andhra Pradesh, Telangana, Karnataka, Tamil Nadu, Kerala, Maharashtra]
     validations:
       required: true
 
