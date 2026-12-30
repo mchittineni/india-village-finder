@@ -1,5 +1,5 @@
 /** =====================================================================
-   AP, Telangana, Karnataka, Tamil Nadu & Kerala Village Finder — i18n
+   AP, Telangana, Karnataka, Tamil Nadu, Kerala & Maharashtra Village Finder — i18n
    Exposes window.VF_I18N:
      LANGS              [{code, name, dir}, ...]
      t(lang, key, p)    translate a UI string ({n}-style placeholders)
@@ -8,8 +8,8 @@
                         Urdu script
      dirOf(lang)        "ltr" | "rtl"
 
-   Sub-district tier: AP/Telangana call it a "Mandal", Karnataka, Tamil Nadu &
-   Kerala a "Taluk". Both term families are provided; the app picks one via
+   Sub-district tier: AP/Telangana call it a "Mandal", Karnataka, Tamil Nadu,
+   Kerala & Maharashtra a "Taluk". Both term families are provided; the app picks one via
    config.division.
 
    NOTE ON TRANSLITERATION
@@ -24,7 +24,7 @@
    ===================================================================== */
 /**
  * @typedef {Object} Lang  A selectable UI language.
- * @property {string} code  Language code (en | te | kn | ta | ml | hi | ur).
+ * @property {string} code  Language code (en | te | kn | ta | ml | mr | hi | ur).
  * @property {string} name  Endonym shown in the picker.
  * @property {("ltr"|"rtl")} dir  Text direction.
  */
@@ -1210,6 +1210,174 @@ window.VF_I18N = (function () {
       soil_grp_sandy: "മണൽ മണ്ണ്",
       soil_grp_calc: "ചുണ്ണാമ്പ് മണ്ണ്",
       soil_grp_shallow: "ആഴം കുറഞ്ഞ / ചരൽ മണ്ണ്"
+    },
+    mr: {
+      village_finder: "गाव शोधक",
+      near_me: "माझ्या जवळ",
+      locating: "तुमचे स्थान शोधत आहे…",
+      loc_denied: "स्थानाची परवानगी नाकारली — त्याऐवजी नावाने शोधा.",
+      loc_unavailable: "तुमचे स्थान मिळू शकले नाही.",
+      loc_outside: "तुम्ही {state} बाहेर आहात असे दिसते.",
+      help_title: "तुमचे गाव कसे शोधायचे",
+      help_1: "वरील शोध चौकटीत तुमच्या गावाचे नाव लिहा.",
+      help_2: "किंवा नकाशावर तुमचा जिल्हा, नंतर तुमचा {tier} निवडा.",
+      help_3: "किंवा तुम्ही जिथे आहात तिथे जाण्यासाठी “माझ्या जवळ” दाबा.",
+      vd_tools: "तुम्हाला काय हवे आहे?",
+      directions: "दिशा",
+      share: "शेअर करा",
+      link_copied: "लिंक कॉपी झाली",
+      map_street: "नकाशा",
+      map_satellite: "उपग्रह",
+      search_ph: "कोणतेही गाव, मंडळ किंवा जिल्हा शोधा…",
+      all_districts: "सर्व जिल्हे",
+      districts: "जिल्हे",
+      mandals: "मंडळे",
+      villages: "गावे",
+      district: "जिल्हा",
+      mandal: "मंडळ",
+      village: "गाव",
+      district_word: "जिल्हा",
+      mandal_word: "मंडळ",
+      taluks: "तालुके",
+      taluk: "तालुका",
+      taluk_word: "तालुका",
+      n_taluks: "{n} तालुके",
+      villages_per_taluk: "प्रति तालुका गावे",
+      taluk_note: "तालुका स्तरावर दाखवले आहे — गावाचे अचूक निर्देशांक खुल्या डेटामध्ये नाहीत.",
+      az: "A → Z",
+      results: "निकाल",
+      matches: "{n} जुळण्या",
+      no_match: "“{q}” शी जुळणारे गाव, मंडळ किंवा जिल्हा नाही.",
+      no_villages: "या भागासाठी कोणतीही गावे सूचीबद्ध नाहीत.",
+      villages_per_district: "प्रति जिल्हा गावे",
+      villages_per_mandal: "प्रति मंडळ गावे",
+      updated: "अद्ययावत",
+      n_villages: "{n} गावे",
+      n_mandals: "{n} मंडळे",
+      loading_map: "नकाशा लोड होत आहे…",
+      data_lgd: "डेटा: LGD",
+      mirror: "मिरर",
+      report_issue: "समस्या कळवा",
+      source: "स्रोत",
+      home: "मुख्यपृष्ठ — सर्व राज्ये",
+      map_label: "{name} चा नकाशा. प्रत्येक भाग बाजूच्या पॅनेलमध्येही सूचीबद्ध आहे.",
+      skip_link: "शोधाकडे जा",
+      language: "भाषा",
+      hide_panel: "पॅनेल लपवा",
+      show_panel: "पॅनेल दाखवा",
+      clear: "साफ करा",
+      currently_viewing: "सध्या {state} पाहत आहात",
+      approx_note: "अंदाजे स्थान (GeoNames द्वारे जुळवलेले).",
+      mandal_note: "मंडळ स्तरावर दाखवले आहे — गावाचे अचूक निर्देशांक खुल्या डेटामध्ये नाहीत.",
+      boundary_missing: "{name} ची नकाशा सीमा अद्याप प्रकाशित झालेली नाही (नवीन जिल्हा).",
+      loc_missing: "{name} चे स्थान अद्याप नकाशावर नाही.",
+      pin_label: "पिन",
+      lgd_label: "LGD",
+      parcels_toggle: "जमिनीचे भूखंड",
+      parcels_zoom_hint: "जमिनीचे भूखंड पाहण्यासाठी झूम इन करा.",
+      show_parcels: "जमिनीचे भूखंड दाखवा",
+      parcels_none: "{name} साठी जमिनीचे भूखंड आढळले नाहीत.",
+      cadastre_loc_note: "भूखंड नोंदींवरून घेतलेले स्थान.",
+      pl_search_ph: "सर्व्हे क्रमांक शोधा…",
+      n_parcels: "{n} भूखंड",
+      pl_empty: "जुळणारे सर्व्हे क्रमांक नाहीत.",
+      parcel_title: "जमिनीचा भूखंड",
+      survey_no: "सर्व्हे क्र.",
+      parcel_area: "क्षेत्रफळ: {n} m²",
+      coordinates: "निर्देशांक:",
+      open_in_maps: "मॅप्समध्ये उघडा",
+      copy_coords: "कॉपी करा",
+      coords_copied: "निर्देशांक कॉपी झाले",
+      cad_snapshot_note: "भूमापन नकाशाची जुनी प्रत — थेट भूमी अभिलेख नाहीत.",
+      nb_find: "जवळच्या सेवा शोधा",
+      nb_loading: "जवळच्या सेवा शोधत आहे…",
+      nb_none: "{km} किमीच्या आत नकाशावर काहीही नाही.",
+      nb_err: "लोड झाले नाही — पुन्हा प्रयत्न करण्यासाठी टॅप करा.",
+      nb_src: "OpenStreetMap वरून",
+      nb_health: "रुग्णालये आणि दवाखाने",
+      nb_government: "सरकारी कार्यालये",
+      nb_civic: "पोलीस आणि नागरी सेवा",
+      km: "{n} किमी",
+      t_hospital: "रुग्णालय",
+      t_clinic: "दवाखाना",
+      t_police: "पोलीस",
+      t_post_office: "टपाल कार्यालय",
+      t_fire_station: "अग्निशमन केंद्र",
+      t_townhall: "नगर भवन",
+      t_courthouse: "न्यायालय",
+      t_government: "सरकारी कार्यालय",
+      wx_btn: "हवामान आणि अंदाज",
+      wx_loading: "हवामान लोड होत आहे…",
+      wx_err: "लोड झाले नाही — पुन्हा प्रयत्न करण्यासाठी टॅप करा.",
+      wx_humidity: "आर्द्रता {n}%",
+      wx_wind: "वारा {n} किमी/तास",
+      wx_mm: "{n} मिमी",
+      wx_clear: "निरभ्र",
+      wx_cloudy: "अंशतः ढगाळ",
+      wx_overcast: "पूर्ण ढगाळ",
+      wx_fog: "धुके",
+      wx_drizzle: "रिमझिम",
+      wx_rain: "पाऊस",
+      wx_storm: "गडगडाटी वादळ",
+      wx_src: "हवामान: Open-Meteo",
+      mandi_btn: "बाजारभाव",
+      mandi_title: "बाजारभाव",
+      mandi_sub: "{district} जिल्हा · ₹/क्विंटल",
+      mandi_loading: "भाव लोड होत आहेत…",
+      mandi_err: "भाव लोड झाले नाहीत — पुन्हा प्रयत्न करण्यासाठी टॅप करा.",
+      mandi_empty: "जुळणारा शेतमाल नाही.",
+      mandi_none_district: "{date} रोजी {district} मध्ये कोणत्याही बाजार समितीने भाव नोंदवले नाहीत.",
+      mandi_stale: "हे भाव {date} चे आहेत आणि जुने असू शकतात.",
+      mandi_search_ph: "शेतमाल शोधा…",
+      mandi_updated: "अद्ययावत {date} · Agmarknet, data.gov.in वरून",
+      fmb_btn: "उपविभाग / FMB नकाशा",
+      fmb_copied: "सर्व्हे तपशील कॉपी झाले — {portal} वर गाव निवडून ते पेस्ट करा.",
+      ov_gw: "भूजल संभाव्यता",
+      ov_soil: "मातीचा प्रकार (SoilGrids)",
+      sch_btn: "सरकारी योजना",
+      sch_title: "शेतकऱ्यांसाठी योजना",
+      sch_sub: "{n} योजना",
+      sch_loading: "योजना लोड होत आहेत…",
+      sch_err: "योजना लोड झाल्या नाहीत — पुन्हा प्रयत्न करण्यासाठी टॅप करा.",
+      sch_empty: "जुळणाऱ्या योजना नाहीत.",
+      sch_search_ph: "योजना शोधा…",
+      sch_central: "केंद्रीय योजना",
+      sch_state: "राज्य योजना",
+      sch_updated: "अद्ययावत {date} · myScheme (myscheme.gov.in)",
+      farm_title: "कृषी निविष्ठा",
+      farm_valid_until: "{date} पर्यंत वैध",
+      farm_expired: "हे दर {season} साठी होते. सध्याचा दर तुमच्या विक्रेत्याकडून तपासा.",
+      farm_note:
+        "युरियाची MRP सरकारने निश्चित केलेली आहे; DAP आणि इतर P&K खतांच्या दरात NBS अनुदान समाविष्ट आहे. उपलब्धता तुमच्या स्थानिक विक्रेत्याकडे तपासा.",
+      farm_stock_link: "खत साठा (iFMS)",
+      farm_shc_link: "मृदा आरोग्य पत्रिका",
+      soil_btn: "माती आणि खत",
+      soil_loading: "मातीची माहिती लोड होत आहे…",
+      soil_err: "मातीचा डेटा लोड झाला नाही — पुन्हा प्रयत्न करण्यासाठी टॅप करा.",
+      soil_lbl_type: "मातीचा प्रकार",
+      soil_lbl_oc: "सेंद्रिय कर्ब",
+      soil_npk: "संतुलित N-P-K वापर मार्गदर्शन (अखिल भारतीय): 4:2:1",
+      soil_note_alk:
+        "अल्कधर्मी माती — जस्ताची उपलब्धता कमी होते, त्यामुळे जस्त (Zn) कमतरतेचा धोका जास्त; झिंक सल्फेट देण्यापूर्वी माती परीक्षणाने खात्री करा.",
+      soil_note_acid:
+        "आम्लयुक्त माती — स्फुरद स्थिर होऊन कमी उपलब्ध होते; चुना टाकणे उपयुक्त ठरू शकते. माती परीक्षणाने खात्री करा.",
+      soil_note_sandy: "वालुकामय माती — नत्र व पालाश लवकर वाहून जातात; खते विभागून द्या.",
+      soil_note_ok: "विशेष धोका आढळला नाही — तुमच्या मृदा आरोग्य पत्रिकेतील शिफारशीनुसार खते द्या.",
+      soil_verify: "मॉडेलचा अंदाज — मृदा आरोग्य पत्रिका चाचणीने खात्री करा",
+      soil_ph_acidic: "आम्लयुक्त",
+      soil_ph_neutral: "उदासीन",
+      soil_ph_alkaline: "अल्कधर्मी",
+      soil_tex_clay: "चिकणमाती",
+      soil_tex_clayloam: "चिकण-पोयटा",
+      soil_tex_loam: "पोयटा",
+      soil_tex_sandyloam: "वालुकामय पोयटा",
+      soil_tex_sandy: "वालुकामय",
+      soil_grp_black: "काळी कापसाची माती",
+      soil_grp_red: "तांबडी माती",
+      soil_grp_alluvial: "गाळाची माती",
+      soil_grp_sandy: "वालुकामय माती",
+      soil_grp_calc: "चुनखडीयुक्त माती",
+      soil_grp_shallow: "उथळ / मुरमाड माती"
     }
   };
 
@@ -1219,6 +1387,7 @@ window.VF_I18N = (function () {
     { code: "kn", name: "ಕನ್ನಡ", dir: "ltr" },
     { code: "ta", name: "தமிழ்", dir: "ltr" },
     { code: "ml", name: "മലയാളം", dir: "ltr" },
+    { code: "mr", name: "मराठी", dir: "ltr" },
     { code: "hi", name: "हिन्दी", dir: "ltr" },
     { code: "ur", name: "اردو", dir: "rtl" }
   ];
@@ -1319,7 +1488,10 @@ window.VF_I18N = (function () {
   // consonants; Malayalam uses ം for the m-nasal only (ബോംബെ) — see renderIndic.
   var ANUS = ["ం", "ं", "ಂ", "", "ം"];
   var VIRAMA = ["్", "्", "್", "்", "്"]; // virama (halant / pulli / chandrakkala)
-  var SCRIPT_IDX = { te: 0, hi: 1, kn: 2, ta: 3, ml: 4 };
+  // Marathi shares Hindi's Devanagari letters, except where MR_LETTERS differs.
+  var SCRIPT_IDX = { te: 0, hi: 1, kn: 2, ta: 3, ml: 4, mr: 1 };
+  // Marathi doesn't use the nukta letters: f → फ (फलटण), z → झ.
+  var MR_LETTERS = { f: "फ", z: "झ" };
   // Word-final consonant+virama → Malayalam chillu letter (കണ്ണൂര് → കണ്ണൂർ);
   // final മ് is written as the anusvara (പുറം-style endings).
   var ML_CHILLU = [
@@ -1428,7 +1600,7 @@ window.VF_I18N = (function () {
    * Kannada/Tamil), handling matras, conjuncts, anusvara nasals and the
    * trailing-inherent-`a` rules per script.
    * @param {string[]} toks  Tokens from {@link tokenize}.
-   * @param {("te"|"hi"|"kn"|"ta")} lang  Target script language.
+   * @param {("te"|"hi"|"kn"|"ta"|"ml"|"mr")} lang  Target script language.
    * @returns {string} Native-script string.
    */
   function renderIndic(toks, lang) {
@@ -1440,6 +1612,7 @@ window.VF_I18N = (function () {
       virama = VIRAMA[si];
     var tamil = lang === "ta";
     var mal = lang === "ml";
+    var mar = lang === "mr";
     var dravidian = lang === "te" || lang === "kn" || tamil || mal; // drop trailing inherent 'a'
     var out = "",
       prev = "start";
@@ -1468,7 +1641,8 @@ window.VF_I18N = (function () {
         }
         if (prev === "cons") out += virama; // conjunct / gemination
         // Tamil 'n': dental ந word-initially, alveolar ன elsewhere (best-effort).
-        out += tamil && tk === "n" && prev === "start" ? "ந" : C[tk][con];
+        if (tamil && tk === "n" && prev === "start") out += "ந";
+        else out += (mar && MR_LETTERS[tk]) || C[tk][con];
         prev = "cons";
       } else if (V[tk]) {
         out += prev === "cons" ? V[tk][mat] : V[tk][ind];
@@ -1479,6 +1653,8 @@ window.VF_I18N = (function () {
       }
     }
     if (prev === "cons" && dravidian) out += virama;
+    // Marathi spelling makes a word-final i / u long (Ratnagiri → रत्नागिरी).
+    if (mar) out = out.replace(/ि$/, "ी").replace(/ु$/, "ू");
     // Malayalam writes word-final nasals/liquids as chillu letters (ർ ൻ ൽ …)
     // and a final m as the anusvara — also correct before a rendered suffix
     // (മനൽ + കര), so applying per rendered chunk is safe.
@@ -1556,20 +1732,82 @@ window.VF_I18N = (function () {
     ssery: [null, null, null, null, "ശ്ശേരി"],
     kavu: [null, null, null, null, "കാവ്"]
   };
+  // Marathi spellings of the suffixes: its own where Hindi's differs, plus the
+  // common Maharashtra ones. Kept apart so no other language's output changes.
+  var MORPH_MR = {
+    puram: "पुरम",
+    pur: "पूर",
+    gaon: "गाव",
+    gaw: "गाव",
+    gav: "गाव",
+    wadi: "वाडी",
+    vadi: "वाडी",
+    wada: "वाडा",
+    vada: "वाडा",
+    wade: "वाडे",
+    peth: "पेठ",
+    khed: "खेड",
+    khede: "खेडे",
+    kheda: "खेडा",
+    khedi: "खेडी",
+    nagar: "नगर",
+    halli: "हळ्ळी",
+    hatti: "हट्टी",
+    palli: "पल्ली",
+    pally: "पल्ली"
+  };
+  // Whole words that recur in Maharashtra names (Kh. / Bk. pairs, etc.).
+  var WORD_MR = {
+    kh: "खु",
+    bk: "बु",
+    khurd: "खुर्द",
+    khurda: "खुर्द",
+    budruk: "बुद्रुक",
+    budrukh: "बुद्रुक",
+    bujruk: "बुद्रुक",
+    tarf: "तर्फ",
+    pimpri: "पिंपरी",
+    pimpalgaon: "पिंपळगाव"
+  };
   var MORPHKEYS = Object.keys(MORPH).sort(function (a, b) {
     return b.length - a.length;
   });
+
+  var MORPHKEYS_MR = Object.keys(MORPH_MR).sort(function (a, b) {
+    return b.length - a.length;
+  });
+
+  /**
+   * Marathi version of {@link renderWord}: whole-word table, then suffix table,
+   * then letter by letter.
+   * @param {string} lw  Lowercase Roman word.
+   * @returns {string} Devanagari word.
+   */
+  function renderMarathi(lw) {
+    if (Object.prototype.hasOwnProperty.call(WORD_MR, lw)) return WORD_MR[lw];
+    for (var i = 0; i < MORPHKEYS_MR.length; i++) {
+      var suf = MORPHKEYS_MR[i];
+      if (lw.length > suf.length + 1 && lw.slice(-suf.length) === suf) {
+        var stem = lw.slice(0, -suf.length);
+        // The stem isn't word-final, so its last i / u stays short.
+        var out = renderIndic(tokenize(stem), "mr").replace(/ी$/, "ि").replace(/ू$/, "ु");
+        return out + MORPH_MR[suf];
+      }
+    }
+    return renderIndic(tokenize(lw), "mr");
+  }
 
   /**
    * Transliterate one Roman word: peel off a known place-name suffix (rendered
    * from its canonical spelling) and transliterate the remaining stem, applying
    * stem-final nasal→anusvara fixes for Telugu/Kannada.
-   * @param {("te"|"hi"|"kn"|"ta"|"ur")} lang  Target language.
+   * @param {("te"|"hi"|"kn"|"ta"|"ml"|"mr"|"ur")} lang  Target language.
    * @param {string} word  Roman word.
    * @returns {string} Native-script word.
    */
   function renderWord(lang, word) {
     if (lang === "ur") return renderUrdu(tokenize(word.toLowerCase()));
+    if (lang === "mr") return renderMarathi(word.toLowerCase());
     var lw = word.toLowerCase(),
       si = SCRIPT_IDX[lang];
     for (var i = 0; i < MORPHKEYS.length; i++) {
@@ -1592,7 +1830,7 @@ window.VF_I18N = (function () {
     return renderIndic(tokenize(lw), lang);
   }
 
-  var SUPPORTED = { te: 1, hi: 1, kn: 1, ta: 1, ml: 1, ur: 1 };
+  var SUPPORTED = { te: 1, hi: 1, kn: 1, ta: 1, ml: 1, mr: 1, ur: 1 };
   var CACHE = {};
   /**
    * Best-effort transliteration of a Roman place name into the target script,

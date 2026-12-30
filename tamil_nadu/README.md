@@ -8,7 +8,7 @@ Self-contained map app and dataset for **Tamil Nadu** (38 districts · 317 taluk
 ```
 web/                 the map app; open web/index.html
   index.html, styles.css, app.js     page, styles, map + panels
-  i18n.js                            7-language UI strings + transliteration
+  i18n.js                            8-language UI strings + transliteration
   nearby.js, weather.js, soil.js     on-demand village lookups
   mandi.js, schemes.js               mandi-price / farmer-scheme snapshot loaders
   config.js                          generated per-state config (VF_CONFIG)
