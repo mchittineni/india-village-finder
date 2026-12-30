@@ -1,0 +1,40 @@
+{
+  "state": "Maharashtra",
+  "state_code": 27,
+  "generated_at": "2026-12-30T00:49:31Z",
+  "source": "Local Government Directory (lgdirectory.gov.in), Ministry of Panchayati Raj, Govt. of India",
+  "source_mirror": "data.gov.in (Open Government Data platform, LGD API)",
+  "source_date": "30Dec2026",
+  "counts": {
+    "districts": 35,
+    "mandals": 358,
+    "villages": 44806,
+    "with_pincode": 44806,
+    "with_local_names": 4348,
+    "with_coords": 4301
+  },
+  "native_lang": "mr",
+  "dropped_villages_without_mandal": 0,
+  "verification": {
+    "ran": true,
+    "ok": true,
+    "checks": [
+      {
+        "check": "district count",
+        "live": 35,
+        "dump": 35,
+        "pass": true,
+        "without_villages": [
+          "Mumbai"
+        ]
+      },
+      {
+        "check": "mandals in Ahilyanagar",
+        "live": 14,
+        "dump": 14,
+        "pass": true
+      }
+    ],
+    "error": null
+  }
+}
