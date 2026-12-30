@@ -33,7 +33,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [andhra_pradesh, telangana, karnataka, tamil_nadu, kerala]
+            enum: [andhra_pradesh, telangana, karnataka, tamil_nadu, kerala, maharashtra]
       responses:
         "200":
           description: OK
