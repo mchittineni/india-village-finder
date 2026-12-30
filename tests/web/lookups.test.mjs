@@ -17,10 +17,12 @@ const down = { ok: false, status: 504 };
  * Load a template with a fetch that records each URL and answers from `reply`.
  * @param {string} file  Template file name.
  * @param {(url: string, call: number) => object} reply  Gets the URL and the call number from 1.
+ * @param {object} [extra]  Other globals, such as a fake clock.
  */
-function withFetch(file, reply) {
+function withFetch(file, reply, extra = {}) {
   const urls = [];
   const window = loadTemplate(file, {
+    ...extra,
     fetch: async (url) => {
       urls.push(url);
       return reply(url, urls.length);
@@ -159,12 +161,67 @@ describe("nearby services", () => {
     assert.equal(urls.length, 3);
   });
 
-  it("does not ask the second server when the request is cancelled", async () => {
-    const { window, urls } = withFetch("nearby.js", () => {
-      throw Object.assign(new Error("cancelled"), { name: "AbortError" });
+  /**
+   * Load nearby.js with servers that answer from `reply`, or never answer when it
+   * gives nothing. As in a browser, a request rejects once its signal is aborted.
+   * Time limits run out after a few milliseconds instead of seconds.
+   */
+  function withSlowServers(reply) {
+    const requests = [];
+    const limits = [];
+    const window = loadTemplate("nearby.js", {
+      setTimeout: (fn, ms) => {
+        limits.push(ms);
+        return setTimeout(fn, 5);
+      },
+      fetch: (url, { signal, body }) =>
+        new Promise((resolve, reject) => {
+          requests.push({ host: new URL(url).host, signal, body });
+          const stop = () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
+          if (signal.aborted) return stop();
+          signal.addEventListener("abort", stop);
+          const answer = reply(requests.length);
+          if (answer) resolve(answer);
+        })
     });
+    return { window, requests, limits };
+  }
+
+  it("cancels a server that never answers and asks the second", async () => {
+    const { window, requests, limits } = withSlowServers((call) =>
+      call === 1 ? null : ok({ elements: [node(0.01, { amenity: "police", name: "PS" })] })
+    );
+    const got = await window.VF_NEARBY.fetch(LAT, LNG);
+    assert.equal(got.civic[0].name, "PS");
+    assert.equal(new Set(requests.map((r) => r.host)).size, 2);
+    assert.deepEqual(
+      requests.map((r) => r.signal.aborted),
+      [true, false]
+    );
+    // Overpass is asked to stop when the app does.
+    assert.deepEqual(limits, [10000, 10000]);
+    assert.match(decodeURIComponent(requests[0].body), /\[timeout:10\]/);
+  });
+
+  it("fails when neither server answers, with both requests cancelled", async () => {
+    const { window, requests } = withSlowServers(() => null);
     await assert.rejects(window.VF_NEARBY.fetch(LAT, LNG), { name: "AbortError" });
-    assert.equal(urls.length, 1);
+    assert.deepEqual(
+      requests.map((r) => r.signal.aborted),
+      [true, true]
+    );
+  });
+
+  it("does not ask the second server when the caller cancels", async () => {
+    const ctl = new AbortController();
+    const { window, requests } = withSlowServers(() => {
+      ctl.abort();
+      return null;
+    });
+    await assert.rejects(window.VF_NEARBY.fetch(LAT, LNG, { signal: ctl.signal }), {
+      name: "AbortError"
+    });
+    assert.equal(requests.length, 1);
   });
 });
 
@@ -278,6 +335,39 @@ describe("weather reply", () => {
     assert.equal(wx.current.windKmh, null);
     assert.equal(wx.current.tempC, 31.4);
     assert.deepEqual(plain(wx.days), [{ date: "2026-12-24", maxC: 31 }]);
+  });
+
+  it("shares a pending request and reuses the reply for 30 minutes from arrival", async () => {
+    let now = 0;
+    const { window, urls } = withFetch(
+      "weather.js",
+      (_url, call) => ok({ current: { temperature_2m: 19 + call } }),
+      { Date: { now: () => now } }
+    );
+    const first = window.VF_WEATHER.fetch(17, 79);
+    now += 5000;
+    assert.equal(window.VF_WEATHER.fetch(17.001, 79.001), first);
+    assert.equal((await first).current.tempC, 20);
+    now += 30 * 60 * 1000;
+    assert.equal((await window.VF_WEATHER.fetch(17, 79)).current.tempC, 20);
+    assert.equal(urls.length, 1);
+    now += 1;
+    assert.equal((await window.VF_WEATHER.fetch(17, 79)).current.tempC, 21);
+    assert.equal(urls.length, 2);
+  });
+
+  it("retries a failed refresh instead of returning yesterday's weather", async () => {
+    let now = 0;
+    const { window, urls } = withFetch(
+      "weather.js",
+      (_url, call) => (call === 2 ? down : ok(REPLY)),
+      { Date: { now: () => now } }
+    );
+    await window.VF_WEATHER.fetch(17, 79);
+    now += 24 * 60 * 60 * 1000;
+    await assert.rejects(window.VF_WEATHER.fetch(17, 79), /HTTP 504/);
+    await window.VF_WEATHER.fetch(17, 79);
+    assert.equal(urls.length, 3);
   });
 
   it("does not cache a failed request or a reply without values", async () => {

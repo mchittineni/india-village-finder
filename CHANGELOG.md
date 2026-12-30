@@ -18,6 +18,16 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **"Find nearby services" never tried the backup server when the main one was
+  slow** (#235). Each OpenStreetMap server now gets 10 seconds. A request that
+  runs out of time is cancelled and the next server is asked, so the retry
+  button appears only after both have failed.
+
+- **Clicking a land parcel closed the selected village in GeoJSON boundary mode**
+  (#113). Parcel identification now takes priority over district and mandal
+  navigation, preserving the current village panel and map zoom. Clicks on the
+  already-open mandal also leave the village open.
+
 - **The map legend showed impossible ranges such as "19–18"** (#233). In 16
   districts two colour limits are equal, which leaves a class with no mandals.
   The legend now skips that class; the other rows keep their colours.
