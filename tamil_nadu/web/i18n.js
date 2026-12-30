@@ -1661,8 +1661,6 @@ window.VF_I18N = (function () {
       }
     }
     if (prev === "cons" && dravidian) out += virama;
-    // Marathi spelling makes a word-final i / u long (Ratnagiri → रत्नागिरी).
-    if (mar) out = out.replace(/ि$/, "ी").replace(/ु$/, "ू");
     // Malayalam writes word-final nasals/liquids as chillu letters (ർ ൻ ൽ …)
     // and a final m as the anusvara — also correct before a rendered suffix
     // (മനൽ + കര), so applying per rendered chunk is safe.
@@ -1798,12 +1796,11 @@ window.VF_I18N = (function () {
       var suf = MORPHKEYS_MR[i];
       if (lw.length > suf.length + 1 && lw.slice(-suf.length) === suf) {
         var stem = lw.slice(0, -suf.length);
-        // The stem isn't word-final, so its last i / u stays short.
-        var out = renderIndic(tokenize(stem), "mr").replace(/ी$/, "ि").replace(/ू$/, "ु");
-        return out + MORPH_MR[suf];
+        return renderIndic(tokenize(stem), "mr") + MORPH_MR[suf];
       }
     }
-    return renderIndic(tokenize(lw), "mr");
+    // Only a word-final short i / u is lengthened (Ratnagiri → रत्नागिरी).
+    return renderIndic(tokenize(lw), "mr").replace(/ि$/, "ी").replace(/ु$/, "ू");
   }
 
   /**
