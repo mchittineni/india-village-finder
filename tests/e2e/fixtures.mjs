@@ -72,7 +72,14 @@ export const test = base.extend({
 
 export { expect };
 
-export const STATES = ["andhra_pradesh", "telangana", "karnataka", "tamil_nadu", "kerala"];
+export const STATES = [
+  "andhra_pradesh",
+  "telangana",
+  "karnataka",
+  "tamil_nadu",
+  "kerala",
+  "maharashtra"
+];
 
 /**
  * Open a state app and wait until the first map paint is done.
