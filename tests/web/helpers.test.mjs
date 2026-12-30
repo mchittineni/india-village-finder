@@ -52,6 +52,12 @@ describe("i18n", () => {
 });
 
 describe("Marathi transliteration", () => {
+  it("uses shared Devanagari suffixes when Marathi has no override", () => {
+    assert.equal(I18N.translit("mr", "Rajupalem"), "रजुपालेम");
+    assert.equal(I18N.translit("mr", "Kothagudem"), "कोथगूडेम");
+    assert.equal(I18N.translit("mr", "Malegaon").slice(-3), "गाव");
+  });
+
   for (const [word, native] of [
     ["Wadi", "वाडी"],
     ["Khed", "खेड"],

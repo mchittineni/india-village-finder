@@ -36,6 +36,8 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **Marathi names with shared endings** (#249). The map and Maharashtra CSV
+  now use spellings such as पट्टी in Akkarpatti when Marathi has no override.
 - **Marathi village names** (#246). Wadi, Khed, Peth and Gaon now use their
   Marathi place-name spellings when they appear as whole words on the map
   and in the Maharashtra CSV.

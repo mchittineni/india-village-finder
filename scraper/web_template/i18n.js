@@ -1779,6 +1779,11 @@ window.VF_I18N = (function () {
     return b.length - a.length;
   });
 
+  // Fill missing Marathi endings from the shared Devanagari column.
+  MORPHKEYS.forEach(function (suffix) {
+    var hindi = MORPH[suffix][SCRIPT_IDX.hi];
+    if (hindi && !MORPH_MR[suffix]) MORPH_MR[suffix] = hindi;
+  });
   var MORPHKEYS_MR = Object.keys(MORPH_MR).sort(function (a, b) {
     return b.length - a.length;
   });
