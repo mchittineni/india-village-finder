@@ -239,10 +239,20 @@ def verify_live(state_code, districts, mandals) -> dict:
 
         c = LGDClient()
         live = c.districts(state_code)
-        ok = len(live) == len(districts)
-        result["checks"].append(
-            {"check": "district count", "live": len(live), "dump": len(districts), "pass": ok}
-        )
+        # The village feed can't carry a district that has no villages (Mumbai city
+        # is fully urban). Accept a missing district only when LGD lists no
+        # sub-districts for it; any other gap is a real mismatch.
+        empty = [
+            d["districtNameEnglish"]
+            for d in live
+            if d["districtCode"] not in districts and not c.sub_districts(d["districtCode"])
+        ]
+        expected = len(live) - len(empty)
+        ok = expected == len(districts)
+        check = {"check": "district count", "live": expected, "dump": len(districts), "pass": ok}
+        if empty:
+            check["without_villages"] = empty
+        result["checks"].append(check)
         if live:
             d0 = live[0]
             live_m = len(c.sub_districts(d0["districtCode"]))
