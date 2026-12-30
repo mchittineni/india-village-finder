@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-30T00:41:57Z",
+  "source": "github.com/ramSeraph/indian_admin_boundaries (LGD admin polygons)",
+  "levels": {
+    "districts": {
+      "features": 36,
+      "simplified": true,
+      "size_kb": 496
+    },
+    "mandals": {
+      "features": 355,
+      "simplified": true,
+      "size_kb": 2000
+    }
+  }
+}
