@@ -66,7 +66,7 @@ window.VF_CONFIG = {
       "labelKey": "ov_gw",
       "url": "https://bhuvan-vec1.nrsc.gov.in/bhuvan/wms",
       "wms": {
-        "layers": "gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM,gw:KL_LGEOM",
+        "layers": "gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM,gw:KL_LGEOM,gw:MH_LGEOM",
         "format": "image/png",
         "transparent": true,
         "version": "1.1.1"
@@ -111,6 +111,11 @@ window.VF_CONFIG = {
       "name": "Kerala",
       "slug": "kerala",
       "url": "../../kerala/web/index.html"
+    },
+    {
+      "name": "Maharashtra",
+      "slug": "maharashtra",
+      "url": "../../maharashtra/web/index.html"
     }
   ],
   "source": {
