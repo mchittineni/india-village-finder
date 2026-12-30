@@ -75,6 +75,72 @@ test("keyboard search shortcut focuses search, ignores fields, and Escape clears
   await expect(page.locator("#panel button.row", { hasText: "PIN 504312" })).toHaveCount(0);
 });
 
+test("clearing the search brings back the open village and keeps the cursor in the box", async ({
+  page,
+  errors
+}) => {
+  await openState(page, "telangana", "#v=909878");
+  const panel = page.locator("#panel");
+  const head = panel.locator(".vd-head");
+  await expect(panel).toContainText("LGD 909878");
+  const search = page.locator("#search");
+
+  await search.fill("Adilabad");
+  await expect(panel).toContainText(/matches/i);
+  await page.locator("#clear-search").click();
+  await expect(head).toBeVisible();
+  await expect(panel).toContainText("LGD 909878");
+  await expect(panel.locator(".vd-tile").first()).toBeVisible();
+  await expect(page).toHaveURL(/#v=909878$/);
+  await expect(search).toBeFocused();
+
+  // Typing one character, or deleting back to one, also restores the panel.
+  await search.pressSequentially("Ad");
+  await expect(panel).toContainText(/matches/i);
+  await search.press("Backspace");
+  await expect(head).toBeVisible();
+  await expect(search).toBeFocused();
+  // Mark the open heading so the test can wait until the panel is drawn again.
+  await head.evaluate((node) => node.setAttribute("data-old", "1"));
+  await search.press("Backspace");
+  await expect(panel.locator(".vd-head[data-old]")).toHaveCount(0);
+  await head.evaluate((node) => node.setAttribute("data-old", "1"));
+  await search.pressSequentially("A");
+  await expect(panel.locator(".vd-head[data-old]")).toHaveCount(0);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("A");
+  await expect(head).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("clearing the search with no village open shows the mandal, district or state panel", async ({
+  page,
+  errors
+}) => {
+  await openState(page, "telangana", "#v=909878");
+  const panel = page.locator("#panel");
+  await expect(panel).toContainText("LGD 909878");
+  const search = page.locator("#search");
+  const crumbs = page.locator("#breadcrumb .crumb");
+
+  for (const [level, crumb] of [
+    ["mandal", 2],
+    ["district", 1],
+    ["state", 0]
+  ]) {
+    await crumbs.nth(crumb).click();
+    await expect(page.locator("#app")).toHaveAttribute("data-level", level);
+    await search.fill("Kothapalli");
+    await expect(panel).toContainText(/matches/i);
+    await page.locator("#clear-search").click();
+    await expect(panel).not.toContainText(/matches/i);
+    await expect(panel.locator(".row.clickable").first()).toBeVisible();
+    await expect(panel.locator(".vd-head")).toHaveCount(0);
+    await expect(page.locator("#app")).toHaveAttribute("data-level", level);
+  }
+  expect(errors).toEqual([]);
+});
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 390, height: 844 }
