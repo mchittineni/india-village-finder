@@ -52,6 +52,12 @@ describe("i18n", () => {
 });
 
 describe("Marathi transliteration", () => {
+  it("uses shared Devanagari suffixes when Marathi has no override", () => {
+    assert.equal(I18N.translit("mr", "Rajupalem"), "रजुपालेम");
+    assert.equal(I18N.translit("mr", "Kothagudem"), "कोथगूडेम");
+    assert.equal(I18N.translit("mr", "Malegaon").slice(-3), "गाव");
+  });
+
   it("uses Marathi suffixes and word spellings, not the Hindi ones", () => {
     assert.equal(I18N.translit("mr", "Kolhapur").slice(-3), "पूर");
     assert.equal(I18N.translit("mr", "Malegaon").slice(-3), "गाव");
