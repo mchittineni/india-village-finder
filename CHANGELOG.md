@@ -14,10 +14,46 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Added
 
+- **Maharashtra**, the sixth state (LGD code 27): 35 districts, 358 talukas and
+  44,806 villages, all with PIN codes. That brings the total to 125,174 villages.
+  - **App and data:** a map app in `maharashtra/web/`, the
+    `maharashtra_villages.csv` download, and Maharashtra in the public JSON API.
+    Mumbai city has no villages in LGD, so it is drawn on the map but not listed.
+  - **Boundaries and locations:** all 35 districts and 355 of 358 talukas have
+    map shapes (Andheri, Borivali and Kurla do not yet). 4,301 villages (9.6%)
+    have a point from GeoNames; the rest pin to their taluka.
+  - **Marathi names:** 4,348 villages have a verified spelling, from
+    OpenStreetMap or the curated district names. The others use rule-based
+    spelling until the neural-names workflow runs.
+  - **Land parcels:** MRSAC survey plots, matched to villages by LGD code, with
+    a link to Mahabhunakasha. They appear once the cadastral mirror has run.
+  - **Map layer:** groundwater prospects now cover Maharashtra.
+- **Marathi (मराठी)** as the eighth UI language in every state app, with its own
+  place-name spelling rules (-pur → पूर, -gaon → गाव, Bk. → बु., Kh. → खु.).
+  Farmer-scheme names are fetched in Marathi too.
+- The data refresh, native-name, OSM-name, cadastral-mirror and parcel-index
+  workflows now include Maharashtra (`--state mh`).
 - Press `/` to focus search and reopen the side panel when it is collapsed.
 
 ### Fixed
 
+- **Clearing the search hid the open village** (#234). The panel went back to the
+  mandal's list; it now returns to the village you had open.
+- **Weather could stay a day old in an open tab** (#236). A saved forecast is now
+  fetched again on the first lookup after 30 minutes.
+- **Soil, weather and nearby panels could load forever** (#179). They now offer
+  the retry button after 20 seconds (soil) or 10 seconds (weather, nearby).
+- **A slow district could be drawn over the view you had moved to** (#123). It is
+  now dropped when it finishes loading late.
+- **Mandi prices and the parcel list stayed open for the previous village**
+  (#214). Both now close when you open another village.
+- **Refresh summaries hid native-name changes** (#224). They now list each
+  changed village with its old and new spelling.
+- **`coords.json` was rewritten when nothing had changed** (#226).
+  `enrich_coords.py` now writes it in the same format as the pipeline.
+- **The live LGD check failed for a district with no villages.** It now accepts a
+  missing district only when LGD lists no sub-districts for it, as with Mumbai
+  city; any other missing district still fails.
 - Keyboard users can keep focus on a map area, open it with Enter or Space,
   and Tab past the map (#108).
 - **"Find nearby services" never tried the backup server when the main one was
@@ -68,6 +104,12 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Documentation
 
+- **The README is easier to read.** It now starts with links to each state's map and
+  CSV, three steps, a table of what you can find, a screenshot and common questions.
+  Technical detail moved into sections you can expand.
+- README, `DATA_LICENSE.md`, `CITATION.cff`, contributing guide, hosting and API
+  docs, `notes/` and the issue forms now cover Maharashtra and Marathi. The data
+  correction form lists all six states instead of two.
 - README, contributing guide, PR template, scraper README, state READMEs,
   `CITATION.cff` and the `notes/` architecture pages brought up to date with
   the December changes: browser tests and the full CI job list, the labeler
