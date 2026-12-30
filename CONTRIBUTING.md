@@ -41,7 +41,7 @@ python3 -m venv .venv
   reviewed PRs to `main`; regenerable artifacts (boundary tiles, parcel indexes,
   OSM name seeds, mandi prices) are published to dedicated `data/*` branches and
   overlaid at deploy/build time; see the README's review-flow section.
-- **UI strings** go through `t()`: add every new key to **all seven** languages in
+- **UI strings** go through `t()`: add every new key to **all eight** languages in
   `scraper/web_template/i18n.js` (`tests/test_i18n_parity.py` enforces this).
 - **Accessibility floor** for new UI: ≥44 px tap targets, 16 px text, AA contrast,
   a visible `:focus-visible` state, translated `aria-label`s, inline SVG icons (no
@@ -51,7 +51,7 @@ python3 -m venv .venv
   ESLint + Ruff (`npm run lint`) and the JS + Python tests (`npm run test`).
 - **Web UI changes** go in `scraper/web_template/` and are copied into each
   `<state>/web/` by the pipeline. For a UI-only change, copy them yourself:
-  `for s in andhra_pradesh telangana karnataka tamil_nadu kerala; do cp scraper/web_template/* $s/web/; done`.
+  `for s in andhra_pradesh telangana karnataka tamil_nadu kerala maharashtra; do cp scraper/web_template/* $s/web/; done`.
   CI fails if a copy drifts from the template. Unit tests for the template's pure
   helpers live in `tests/web/`.
 - **Browser tests** for the main path (open a state, search, open a village,

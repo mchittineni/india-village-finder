@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this dataset or software, please cite it as below."
-title: "Village Finder: Andhra Pradesh, Telangana, Karnataka, Tamil Nadu & Kerala"
+title: "Village Finder: Andhra Pradesh, Telangana, Karnataka, Tamil Nadu, Kerala & Maharashtra"
 abstract: >-
   An open-source interactive map and search for every village in Andhra Pradesh,
-  Telangana, Karnataka, Tamil Nadu and Kerala (India), organised by the official District ->
+  Telangana, Karnataka, Tamil Nadu, Kerala and Maharashtra (India), organised by the official District ->
   Mandal/Taluk -> Village hierarchy. Data is derived from the Government of India
   Local Government Directory (LGD) and is licensed under GODL-India; the software
   is licensed under the MIT License.
@@ -29,3 +29,4 @@ keywords:
   - karnataka
   - tamil-nadu
   - kerala
+  - maharashtra

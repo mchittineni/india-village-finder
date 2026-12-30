@@ -1,7 +1,7 @@
 # Data Licence Government Open Data License – India (GODL-India)
 
 All **data files** in this repository (the CSV, JSON and GeoJSON under
-`andhra_pradesh/`, `telangana/`, `karnataka/`, `tamil_nadu/`, `kerala/`, the `data/*` branches
+`andhra_pradesh/`, `telangana/`, `karnataka/`, `tamil_nadu/`, `kerala/`, `maharashtra/`, the `data/*` branches
 (mandi-price snapshots, farmer-scheme snapshots, boundary tiles, parcel indexes,
 OSM name seeds), and any data published in GitHub
 Releases) are derived from Government of India open data and are made available
@@ -28,7 +28,7 @@ substantially as follows:
 > India / NeGD). Boundary polygons derived from the `ramSeraph/indian_admin_boundaries`
 > compilation of LGD/Survey of India data. Land parcels (cadastre) from the state GIS
 > agencies (APSAC for Andhra Pradesh, TRACGIS for Telangana, KGIS for Karnataka,
-> TNGIS for Tamil Nadu and Bhuvan/NRSC for Kerala), all **CC0**, via `ramSeraph/indian_cadastrals`.
+> TNGIS for Tamil Nadu, Bhuvan/NRSC for Kerala and MRSAC for Maharashtra), all **CC0**, via `ramSeraph/indian_cadastrals`.
 
 You must also indicate if you modified the data.
 
