@@ -39,7 +39,8 @@
 /**
  * @typedef {Object} VFConfig  Per-state config injected as `window.VF_CONFIG` (config.js).
  * @property {string}  state         Display name of the state.
- * @property {string}  [slug]        State slug (andhra_pradesh | telangana | karnataka | tamil_nadu).
+ * @property {string}  [slug]        State slug (andhra_pradesh | telangana | karnataka | tamil_nadu |
+ *   kerala | maharashtra).
  * @property {string}  [accent]      Accent colour (hex).
  * @property {string}  [accentSoft]  Soft accent colour (hex).
  * @property {string}  [nativeLang]  The state's own language code (te | kn | ta).
@@ -3547,7 +3548,9 @@
             ? " tn"
             : CFG.slug === "kerala"
               ? " kl"
-              : " ap";
+              : CFG.slug === "maharashtra"
+                ? " mh"
+                : " ap";
     var s = el("div", "stat" + statCls);
     s.appendChild(el("div", "num", num));
     s.appendChild(el("div", "lab", lab));
