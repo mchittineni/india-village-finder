@@ -6,7 +6,7 @@ verified: 2026-07-10
 # Bhuvan WMS (groundwater prospects)
 
 - `https://bhuvan-vec1.nrsc.gov.in/bhuvan/wms`, layers
-  `gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM` (RGNDWM groundwater
+  `gw:AP_LGEOM,gw:TS_LGEOM,gw:KA_LGEOM,gw:TN_LGEOM,gw:KL_LGEOM,gw:MH_LGEOM` (RGNDWM groundwater
   prospects, 1:50K, classified by well depth/yield). Multi-layer in one
   request works; anonymous; HTTPS OK.
 - `vec1` sends **no CORS** headers fine for raster `<img>` tiles, but

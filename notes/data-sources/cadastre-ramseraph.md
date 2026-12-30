@@ -14,7 +14,8 @@ verified: 2026-07-10
   egress, HTTP Range + CORS for the Pages origin) by `mirror-cadastrals.yml`.
 - Schema differs per state `config.py` `cadastre.fields` maps each onto
   canonical roles. KGIS tiles carry **no place names** but do carry the LGD
-  village code → KA highlights by code.
+  village code → KA highlights by code. **MRSAC** (MH) carries it as `VINCODE`; its `PIN` is the
+  survey / gat number (space-padded), not a postal code.
 - Per-village jump indexes are built by `build_parcels_index.py` →
   `data/parcels-index` branch ([[data-branches]]).
 
@@ -27,6 +28,7 @@ verified: 2026-07-10
 | KA    | Bhoomi `landrecords.karnataka.gov.in/service130/`       | OTP login             |
 | TN    | eservices chitta/FMB `eservices.tn.gov.in`              | captcha               |
 | KL    | Ente Bhoomi (e-Rekha) `survey.entebhoomi.kerala.gov.in` | ILIMS digital records |
+| MH    | Mahabhunakasha `mahabhunakasha.mahabhumi.gov.in`        | village-map viewer    |
 
 The app copies the parcel identifiers to the clipboard and opens the portal
 (`cadastre.fmb` in config). NIC portals geo-fence to Indian IPs can't be
