@@ -60,6 +60,13 @@ describe("Marathi transliteration", () => {
     assert.equal(I18N.translit("mr", "Budruk"), "बुद्रुक");
   });
 
+  it("preserves vowel length before a Marathi suffix", () => {
+    assert.equal(I18N.translit("mr", "Deegaon"), "दीगाव");
+    assert.equal(I18N.translit("mr", "Doogaon"), "दूगाव");
+    assert.equal(I18N.translit("mr", "Digaon"), "दिगाव");
+    assert.equal(I18N.translit("mr", "Shirpur"), "शिरपूर");
+  });
+
   it("writes a word-final i long and has no nukta letters", () => {
     assert.ok(I18N.translit("mr", "Ratnagiri").endsWith("री"));
     assert.doesNotMatch(I18N.translit("mr", "Faizpur"), /\u093c|[\u0958-\u095f]/);
