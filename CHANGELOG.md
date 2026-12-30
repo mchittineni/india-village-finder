@@ -33,7 +33,6 @@ release attaches downloadable datasets; see [Releases][releases].
   Farmer-scheme names are fetched in Marathi too.
 - The data refresh, native-name, OSM-name, cadastral-mirror and parcel-index
   workflows now include Maharashtra (`--state mh`).
-- Press `/` to focus search and reopen the side panel when it is collapsed.
 
 ### Fixed
 
@@ -60,34 +59,62 @@ release attaches downloadable datasets; see [Releases][releases].
   slow** (#235). Each OpenStreetMap server now gets 10 seconds. A request that
   runs out of time is cancelled and the next server is asked, so the retry
   button appears only after both have failed.
-
 - **Clicking a land parcel closed the selected village in GeoJSON boundary mode**
   (#113). Parcel identification now takes priority over district and mandal
   navigation, preserving the current village panel and map zoom. Clicks on the
   already-open mandal also leave the village open.
-
 - **The map legend showed impossible ranges such as "19–18"** (#233). In 16
   districts two colour limits are equal, which leaves a class with no mandals.
   The legend now skips that class; the other rows keep their colours.
 
+### Documentation
+
+- **The README is easier to read.** It now starts with links to each state's map and
+  CSV, three steps, a table of what you can find, a screenshot and common questions.
+  Technical detail moved into sections you can expand.
+- README, `DATA_LICENSE.md`, `CITATION.cff`, contributing guide, hosting and API
+  docs, `notes/` and the issue forms now cover Maharashtra and Marathi. The data
+  correction form lists all six states instead of two.
+
+## [1.5.22]; 2026-12-27
+
+Covers v1.5.21 (LGD data refresh of 21Dec2026) and v1.5.22 (LGD data refresh of
+27Dec2026; village counts unchanged at AP 17,954 · TG 11,285 · KA 30,753 ·
+TN 18,710 · KL 1,666), plus the code changes below.
+
+### Added
+
+- **Search shortcut** (#154): press `/` to focus search, which also reopens a
+  collapsed side panel. Esc clears the search.
+- **Fertilizer price end date** (#181): the farm-inputs block shows how long the
+  prices are valid, and a warning once that date has passed in Indian time.
+
+### Fixed
+
+- **"Find nearby services" could say nothing was nearby when the map server had
+  timed out** (#211). It now tries the next server, and offers a retry if all fail.
+- **The soil panel said there was no risk when soil pH was unknown** (#212). It now
+  leaves that note out.
+- **Old search results could replace the page** after clearing the search, or after
+  opening a district or mandal and changing language (#213).
+- **Weather with only one temperature looked negative, and dry days lost their
+  0 mm** (#204). It now shows `↑ 33°C` or `↓ 21°C`, and `—` only when rain data is
+  missing.
 - **The soil panel called pH 5.5–5.9 "acidic" but showed no acidic-soil
   advice** (#177). The acidic note now uses the same pH < 6.0 limit as the
   label, so both agree; the limit is cited from the Methods Manual: Soil
   Testing in India (2011), p. 78.
-
 - **The weather panel showed "NaN°C", "0–0°C" and a sunny icon for missing
   values** (#176). Any number the forecast leaves out now shows as "—", a
   missing weather code gives no icon or label, and a reply with no current
   conditions and no usable day shows the usual "Couldn't load — tap to retry"
   instead of an invented clear day.
-
 - **Fertilizer prices said "Kharif 2026" after that season ended** (#125). The
   farm-inputs block now shows **Rabi 2026-27** (valid 1 Oct 2026 – 31 Mar 2027),
   and the rates note carries the new NBS per-kg subsidy (N ₹94.21 · P ₹66.11 ·
   K ₹2.38 · S ₹10.42, ₹62,370.02 cr) from the 12 Nov 2026 PIB release. DAP stays
   fixed at ₹1,350 per bag. A new `valid_until` date and test warn when the
   season ends and fail 30 days later, so the next update isn't missed.
-
 - **Andhra Pradesh mandi prices came mostly from other states** (#106).
   data.gov.in's state filter also matched Uttar, Madhya and Himachal Pradesh,
   so 83% of AP's rows (and districts such as Agra and Indore) were from
@@ -102,14 +129,13 @@ release attaches downloadable datasets; see [Releases][releases].
   `--force` flag accepts a real drop. Old cache files are ignored; run once
   without `--offline` to refill the cache.
 
+### Tests
+
+- Unit tests for the nearby, soil and weather replies, including missing values and
+  failed servers (#184).
+
 ### Documentation
 
-- **The README is easier to read.** It now starts with links to each state's map and
-  CSV, three steps, a table of what you can find, a screenshot and common questions.
-  Technical detail moved into sections you can expand.
-- README, `DATA_LICENSE.md`, `CITATION.cff`, contributing guide, hosting and API
-  docs, `notes/` and the issue forms now cover Maharashtra and Marathi. The data
-  correction form lists all six states instead of two.
 - README, contributing guide, PR template, scraper README, state READMEs,
   `CITATION.cff` and the `notes/` architecture pages brought up to date with
   the December changes: browser tests and the full CI job list, the labeler
@@ -117,6 +143,8 @@ release attaches downloadable datasets; see [Releases][releases].
   once per refresh, `config.js` built from `config.py` only, the stale-mandi
   banner, the public API builder, `scripts/serve.py` for local preview, and
   weekly (not daily) mandi snapshots.
+- The `CODEOWNERS` comment now says that an owner's review is requested, not required
+  (#208).
 
 ## [1.5.20]; 2026-12-21
 
@@ -697,7 +725,8 @@ Source` column recording which. Generated via the shared UI engine
 - Community-health files: Contributing guide, Code of Conduct, Security policy,
   and issue / pull-request templates.
 
-[Unreleased]: https://github.com/mchittineni/india-village-finder/compare/v1.5.20...HEAD
+[Unreleased]: https://github.com/mchittineni/india-village-finder/compare/v1.5.22...HEAD
+[1.5.22]: https://github.com/mchittineni/india-village-finder/compare/v1.5.20...v1.5.22
 [1.5.20]: https://github.com/mchittineni/india-village-finder/compare/v1.5.18...v1.5.20
 [1.5.18]: https://github.com/mchittineni/india-village-finder/compare/v1.5.2...v1.5.18
 [1.5.2]: https://github.com/mchittineni/india-village-finder/compare/v1.5.1...v1.5.2
