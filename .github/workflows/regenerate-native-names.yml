@@ -108,12 +108,16 @@ jobs:
           set -euxo pipefail
           python -m venv "$HOME/xlit-venv"
           PY="$HOME/xlit-venv/bin/python"
-          echo "numpy==1.26.4" > /tmp/constraints.txt   # pin so fairseq builds against numpy 1.x
+          # numpy: fairseq builds against 1.x. torch/torchaudio: every later install must keep
+          # the CPU 2.2.2 build. fairseq asks for torchaudio, and the newest one replaces torch
+          # with a CUDA build (2.6+) that refuses to load the IndicXlit checkpoint.
+          printf '%s\n' "numpy==1.26.4" "torch==2.2.2+cpu" "torchaudio==2.2.2+cpu" > /tmp/constraints.txt
+          # CPU-only wheels: the runners have no GPU and the default Linux wheels drag in CUDA.
+          export PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu
           # omegaconf 2.0.x (a fairseq dep) ships legacy metadata that pip>=24.1 rejects.
           "$PY" -m pip install "pip<24.1"
           "$PY" -m pip install -c /tmp/constraints.txt "numpy==1.26.4" "cython<3"
-          # CPU-only wheel: the runners have no GPU and the default Linux wheel drags in CUDA.
-          "$PY" -m pip install -c /tmp/constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu "torch==2.2.2+cpu"
+          "$PY" -m pip install -c /tmp/constraints.txt "torch==2.2.2+cpu" "torchaudio==2.2.2+cpu"
           # fairseq 0.12.2's PyPI sdist omits its clib C++ sources -> build from the git tag.
           git clone --depth 1 --branch v0.12.2 https://github.com/facebookresearch/fairseq.git /tmp/fairseq
           "$PY" -m pip install -c /tmp/constraints.txt --no-build-isolation /tmp/fairseq
@@ -122,7 +126,21 @@ jobs:
       - name: Use the IndicXlit venv
         run: |
           echo "$HOME/xlit-venv/bin" >> "$GITHUB_PATH"
-          "$HOME/xlit-venv/bin/python" -c "from ai4bharat.transliteration import XlitEngine; print('IndicXlit import OK')"
+
+      # Importing the package does not load the model, so transliterate one word. A failure here
+      # stops the job, and actions/cache saves only after a successful job, so a broken
+      # environment is never cached.
+      - name: Check that the IndicXlit model loads
+        run: |
+          "$HOME/xlit-venv/bin/python" - <<'PY'
+          import torch
+          from ai4bharat.transliteration import XlitEngine
+
+          assert torch.__version__ == "2.2.2+cpu", f"unexpected torch {torch.__version__}"
+          names = XlitEngine("mr", beam_width=4, rescore=True).translit_word("nagpur", topk=1).get("mr")
+          assert names, "the model returned no name"
+          print("IndicXlit model OK:", names[0])
+          PY
 
       - name: Restore transliteration cache (only new names hit the model)
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
