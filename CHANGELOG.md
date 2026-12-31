@@ -36,6 +36,9 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **Native-names workflow** (#258). The install step keeps the CPU build of torch
+  2.2.2, so the transliteration model loads again, and the job now loads the
+  model before it saves the environment to the cache.
 - **Marathi names with shared endings** (#249). The map and Maharashtra CSV
   now use spellings such as पट्टी in Akkarpatti when Marathi has no override.
 - **Marathi village names** (#246). Wadi, Khed, Peth and Gaon now use their
