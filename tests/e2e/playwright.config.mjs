@@ -1,6 +1,6 @@
 // Browser tests for the state map apps (Chromium only). The app is served from
-// the repo root by scripts/serve.py; every outside host except the pinned CDN
-// files gets a fixed reply (see fixtures.mjs), so the run needs no other network.
+// the repo root by scripts/serve.py; every outside host gets a
+// fixed reply (see fixtures.mjs), so the run needs no network.
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 8765;
