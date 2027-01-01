@@ -1627,6 +1627,13 @@ button.nb-retry:hover {
   }
 }
 @media (min-width: 821px) {
+  #app.collapsed #sidebar {
+    display: none;
+  }
+  /* Keep the map in the expanding track when the sidebar leaves the grid. */
+  #app.collapsed #map-wrap {
+    grid-column: 2;
+  }
   #app.collapsed .collapse-btn svg {
     transform: rotate(180deg);
   }
