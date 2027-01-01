@@ -5,6 +5,12 @@ updates:
     directory: "/"
     schedule:
       interval: "semiannually"
+    groups:
+      actions:
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     labels: ["ci", "dependencies"]
     commit-message:
       prefix: "ci"
@@ -14,6 +20,12 @@ updates:
     directory: "/scraper"
     schedule:
       interval: "semiannually"
+    groups:
+      python:
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     labels: ["scraper", "dependencies"]
     commit-message:
       prefix: "build"
