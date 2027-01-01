@@ -342,6 +342,7 @@ python3 scripts/serve.py
 │   ├── web_template/        #   single source of truth for the UI (copied per state)
 │   └── requirements*.txt    #   runtime · -dev (pytest) · -translit (offline IndicXlit)
 ├── tests/                   # JS tests: web/ (node:test helpers) + e2e/ (Playwright + axe)
+├── vendor/                  # Leaflet, MapLibre GL, PMTiles, Fuse.js (served from our own site)
 ├── scripts/                 # serve.py (local preview with range requests), docs-index.mjs
 └── .github/
     ├── actions/             # local composite actions steps shared by the workflows
