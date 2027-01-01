@@ -57,8 +57,11 @@ python3 -m venv .venv
 - **Browser tests** for the main path (open a state, search, open a village,
   keyboard, load errors, axe) live in `tests/e2e/` and run in Chromium with
   Playwright: `npx playwright install chromium` once, then `npm run test:e2e`.
-  Outside hosts get fixed replies, so only the CDN files need the network. CI
+  Outside hosts get fixed replies, so the tests need no network. CI
   runs them in the `e2e` job and uploads screenshots and traces when they fail.
+- **Map and search libraries** are in `vendor/`, one folder per version, and are not
+  edited. To update one, add the new folder, change the path and `integrity` hash in
+  `scraper/web_template/index.html`, copy the template and delete the old folder.
 - Preview locally: `python3 scripts/serve.py` from the repo root (supports HTTP range
   requests for the parcel layer), then open `http://localhost:8000/`.
 

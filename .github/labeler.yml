@@ -21,6 +21,7 @@ web:
   - changed-files:
       - any-glob-to-any-file:
           - "scraper/web_template/**"
+          - "vendor/**"
           - "**/web/*.html"
           - "**/web/*.css"
           - "**/web/*.js"

@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Content-Security-Policy (defence in depth; GitHub Pages can't set headers).
-         Scripts: this site + the two pinned, SRI-checked CDNs only (no inline/eval).
+         Scripts: this site only (no inline/eval). Libraries live in /vendor/.
          Data/tiles: any HTTPS host, so forks can self-host cadastre tiles
          (docs/cadastral-hosting.md). 'unsafe-inline' styles: Leaflet positions
          markers/tooltips with inline style attributes. blob: workers: MapLibre GL. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; worker-src 'self' blob:; child-src blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; worker-src 'self' blob:; child-src blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Village Finder — Visual Map</title>
@@ -23,19 +23,15 @@
       content="Interactive map and search for villages across Indian states with district and sub-district hierarchy, cadastral parcels, weather, and mandi prices. Data from LGD."
     />
 
-    <link rel="preconnect" href="https://unpkg.com" />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="preconnect" href="https://tile.openstreetmap.org" />
     <link
       rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      href="../../vendor/leaflet-1.9.4/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin=""
     />
     <script
-      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      src="../../vendor/leaflet-1.9.4/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-      crossorigin=""
       defer
     ></script>
     <!-- MapLibre GL + PMTiles: renders the optional cadastral (land-parcel) vector
@@ -43,32 +39,27 @@
          `cadastre` block (currently Andhra Pradesh only). -->
     <link
       rel="stylesheet"
-      href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+      href="../../vendor/maplibre-gl-4.7.1/maplibre-gl.css"
       integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V"
-      crossorigin="anonymous"
     />
     <script
-      src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"
+      src="../../vendor/maplibre-gl-4.7.1/maplibre-gl.js"
       integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj"
-      crossorigin="anonymous"
       defer
     ></script>
     <script
-      src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"
+      src="../../vendor/pmtiles-3.2.1/pmtiles.js"
       integrity="sha384-QfbOCebHNw8pQiPAOd2IFee2v2A5VYZxBk0+JGZ5H+3mfzVIp6zsQNkTsfGJot93"
-      crossorigin="anonymous"
       defer
     ></script>
     <script
-      src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"
+      src="../../vendor/maplibre-gl-leaflet-0.0.22/leaflet-maplibre-gl.js"
       integrity="sha384-4CB9Vtol9LN6lGgBCvmPLbUEZwilrqIvPieSRurgAXAB7FVJaLS9n8WyAIA5wjQ+"
-      crossorigin="anonymous"
       defer
     ></script>
     <script
-      src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"
+      src="../../vendor/fuse.js-7.0.0/fuse.min.js"
       integrity="sha384-PCSoOZTpbkikBEtd/+uV3WNdc676i9KUf01KOA8CnJotvlx8rRrETbDuwdjqTYvt"
-      crossorigin="anonymous"
       defer
     ></script>
     <script src="i18n.js" defer></script>

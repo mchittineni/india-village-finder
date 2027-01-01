@@ -1,5 +1,5 @@
-// Main path through a state app, in a real browser. Network outside the app and
-// its CDN files gets fixed replies (fixtures.mjs).
+// Main path through a state app, in a real browser. Every outside host gets
+// fixed replies (fixtures.mjs).
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, openState, STATES } from "./fixtures.mjs";
 
