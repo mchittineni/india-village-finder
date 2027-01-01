@@ -905,6 +905,14 @@ button.nb-retry:hover {
   color: var(--brand);
   border-color: var(--brand);
 }
+#village-retry {
+  flex-shrink: 0;
+  width: auto;
+  min-height: var(--tap);
+  margin: 4px 14px 10px;
+  padding: 8px 12px;
+  font-size: 1rem;
+}
 .nb-group {
   margin-top: 8px;
 }
