@@ -251,14 +251,15 @@
    * Fetch and parse a JSON data file, with high-performance Cache API caching
    * and background revalidation.
    * @param {string} name  File name under `data/`.
+   * @param {boolean} [refresh]  Bypass a potentially invalid cached response on retry.
    * @returns {Promise<*>} Parsed JSON.
    */
-  async function fetchJSON(name) {
+  async function fetchJSON(name, refresh) {
     var url = DATA + name;
     if ("caches" in window) {
       try {
         var cache = await caches.open(CACHE_NAME);
-        var cached = await cache.match(url);
+        var cached = !refresh && (await cache.match(url));
         if (cached) {
           // Revalidate in background without blocking current execution
           fetch(url)
@@ -268,16 +269,14 @@
             .catch(function () {});
           return cached.json();
         }
-        var res = await fetch(url);
-        if (!res.ok) throw new Error("Failed to load " + name + " (" + res.status + ")");
-        cache.put(url, res.clone()).catch(function () {});
-        return res.json();
       } catch (cacheErr) {
-        // Fall back to direct fetch if cache fails
+        // Only cache access falls back. Do not repeat a failed network request.
+        cache = null;
       }
     }
     var r = await fetch(url);
     if (!r.ok) throw new Error("Failed to load " + name + " (" + r.status + ")");
+    if (cache) cache.put(url, r.clone()).catch(function () {});
     return r.json();
   }
 
@@ -402,8 +401,8 @@
     btTipEl = null,
     btHoverCode = null;
   var view = { level: "state", d: null, m: null }; // d,m = region objects
-  var stage2Promise = null,
-    stage2Loaded = false;
+  var mandalsReady, sidecarsReady, villagesReady;
+  var villageState = "loading";
 
   init();
 
@@ -454,72 +453,75 @@
     wireMandi();
     wireSchemes();
 
-    // Stage 2: Hydrate full village lists, large mandal polygons, and sidecars in the background
-    stage2Promise = loadStage2();
+    // Districts only need the shapes. A failed village list must not discard them.
+    mandalsReady = loadMandalShapes();
+    sidecarsReady = loadVillageSidecars();
+    villagesReady = loadVillages();
   }
 
-  /**
-   * Stage 2 background loader: fetches the heavy mandal polygons (1.2-3.5MB),
-   * columnar village list, coordinates and sidecars without blocking initial interaction.
-   * @returns {Promise<void>}
-   */
-  async function loadStage2() {
-    var EMPTY_FC = { type: "FeatureCollection", features: [] };
+  async function loadMandalShapes() {
+    if (BT_CFG) return;
     try {
-      var res = await Promise.all([
-        fetchJSON("villages.json"),
-        BT_CFG ? Promise.resolve(EMPTY_FC) : fetchJSON("mandals.geojson"),
-        fetchJSON("coords.json").catch(function () {
-          return {};
-        }),
-        fetchJSON("names.json").catch(function () {
-          return {};
-        }),
-        fetchJSON("names_translit.json").catch(function () {
-          return {};
-        }),
-        fetchJSON("regions_native.json").catch(function () {
-          return {};
-        }),
-        CFG.cadastre
-          ? fetchJSON("parcels_index.json").catch(function () {
-              return {};
-            })
-          : Promise.resolve({}),
-        CFG.cadastre
-          ? fetchJSON("village_points.json").catch(function () {
-              return {};
-            })
-          : Promise.resolve({})
-      ]);
-      villages = res[0];
-      geoM = res[1];
-      coords = res[2] || {};
-      localNames = res[3] || {};
-      translitNames = res[4] || {};
-      regionNative = res[5] || {};
-      parcelIndex = res[6] || {};
-      villagePoints = res[7] || {};
-
-      indexVillages();
-      stage2Loaded = true;
-
-      // Defer Fuse.js construction to idle time so search setup never hitches the UI
-      if ("requestIdleCallback" in window) {
-        requestIdleCallback(buildFuse);
-      } else {
-        setTimeout(buildFuse, 120);
-      }
-
-      // A shared link (#v=<LGD code>) opens straight onto that village.
-      if (openFromHash()) return;
-      // If user drilled into a mandal while Stage 2 was in-flight, populate its village list
-      if (view.level === "mandal" && view.m) {
-        renderMandalPanel(view.m);
-      }
+      geoM = await fetchJSON("mandals.geojson");
     } catch (e) {
-      console.warn("Background data load encountered an issue:", e);
+      console.warn("Could not load mandal boundaries:", e);
     }
+  }
+
+  // Retry only the village list. Keep optional files already loaded or in flight.
+  async function loadVillageSidecars() {
+    function optional(name) {
+      return fetchJSON(name).catch(function () {
+        return {};
+      });
+    }
+    var res = await Promise.all([
+      optional("coords.json"),
+      optional("names.json"),
+      optional("names_translit.json"),
+      optional("regions_native.json"),
+      CFG.cadastre ? optional("parcels_index.json") : {},
+      CFG.cadastre ? optional("village_points.json") : {}
+    ]);
+    coords = res[0] || {};
+    localNames = res[1] || {};
+    translitNames = res[2] || {};
+    regionNative = res[3] || {};
+    parcelIndex = res[4] || {};
+    villagePoints = res[5] || {};
+  }
+
+  async function loadVillages() {
+    var retry = villageState === "failed";
+    villageState = "loading";
+    $("#village-retry").classList.add("hidden");
+    if (retry) refreshVillagePanel();
+    try {
+      var data = await fetchJSON("villages.json", retry);
+      if (!data || !Array.isArray(data.rows)) throw new Error("Invalid village list");
+      await sidecarsReady;
+      villages = data;
+      indexVillages();
+    } catch (e) {
+      villageState = "failed";
+      $("#village-retry").classList.remove("hidden");
+      announce(t("villages_err"));
+      console.warn("Could not load the village list:", e);
+      refreshVillagePanel();
+      return;
+    }
+    villageState = "ready";
+    if ("requestIdleCallback" in window) requestIdleCallback(buildFuse);
+    else setTimeout(buildFuse, 120);
+    if (!openFromHash()) refreshVillagePanel();
+  }
+
+  // Refresh once per attempt, using the current view and query. Never chain
+  // another render onto an already settled request.
+  function refreshVillagePanel() {
+    var q = $("#search").value.trim();
+    if (q.length >= 2) runSearch(q);
+    else if (view.level === "mandal") renderMandalPanel(view.m);
   }
 
   // ---- theming + chrome ------------------------------------------------
@@ -566,6 +568,7 @@
       s.placeholder = t("search_ph");
       s.setAttribute("aria-label", t("search_ph"));
     }
+    $("#village-retry").textContent = t("villages_err");
     var cb = $("#collapse-btn");
     if (cb) {
       cb.title = t($("#app").classList.contains("collapsed") ? "show_panel" : "hide_panel");
@@ -1940,7 +1943,7 @@
       renderBreadcrumb();
       var p = $("#panel");
       if (p) p.innerHTML = '<div class="panel-loading">' + esc(t("loading_map")) + "…</div>";
-      if (stage2Promise) await stage2Promise;
+      await mandalsReady;
       // The user went back or opened another view while the shapes loaded:
       // that newer view is on screen, so do not draw this district over it (#123).
       if (seq !== viewSeq) return;
@@ -2371,16 +2374,9 @@
       p.appendChild(download);
     }
     if (!rows.length) {
-      if (!stage2Loaded) {
-        list.appendChild(el("div", "panel-loading", esc(t("loading_map")) + "…"));
-        if (stage2Promise) {
-          stage2Promise.then(function () {
-            if (view.level === "mandal" && view.m && view.m.c === m.c) {
-              renderMandalPanel(m, highlightCode);
-            }
-          });
-        }
-      } else {
+      if (villageState === "loading") {
+        list.appendChild(el("div", "panel-loading", esc(t("loading_map"))));
+      } else if (villageState === "ready") {
         list.appendChild(el("div", "empty", esc(t("no_villages"))));
       }
     }
@@ -2750,7 +2746,7 @@
    * @returns {boolean} Whether a village was opened.
    */
   function openFromHash() {
-    if (!stage2Loaded) return false;
+    if (villageState !== "ready") return false;
     var mt = /^#v=(\d+)$/.exec(pendingHash || location.hash || "");
     pendingHash = "";
     if (!mt) return false;
@@ -2827,7 +2823,7 @@
       function (pos) {
         var lat = pos.coords.latitude,
           lng = pos.coords.longitude;
-        (stage2Promise || Promise.resolve()).then(function () {
+        Promise.all([mandalsReady, villagesReady]).then(function () {
           btn.classList.remove("loading");
           if (meMarker) map.removeLayer(meMarker);
           meMarker = L.circleMarker([lat, lng], {
@@ -3480,6 +3476,10 @@
   function wireSearch() {
     var inp = $("#search"),
       clr = $("#clear-search");
+    $("#village-retry").onclick = function () {
+      if (villageState !== "failed") return;
+      villagesReady = loadVillages();
+    };
     document.addEventListener("keydown", function (e) {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       var target = e.target;
@@ -3544,22 +3544,14 @@
       restorePanel();
       return;
     }
-    if (!fuse) {
-      buildFuse();
-      if (!fuse) {
-        var pLoading = $("#panel");
-        if (pLoading)
-          pLoading.innerHTML = '<div class="panel-loading">' + esc(t("loading_map")) + "…</div>";
-        if (stage2Promise) {
-          stage2Promise.then(function () {
-            buildFuse();
-            var cur = $("#search") ? $("#search").value.trim() : "";
-            if (cur.length >= 2) runSearch(cur);
-          });
-        }
-        return;
-      }
+    if (villageState !== "ready") {
+      var panel = $("#panel");
+      panel.innerHTML = "";
+      if (villageState === "loading")
+        panel.appendChild(el("div", "panel-loading", esc(t("loading_map"))));
+      return;
     }
+    if (!fuse) buildFuse();
     var res = fuse.search(q, { limit: 60 });
     var p = $("#panel");
     p.innerHTML = "";
