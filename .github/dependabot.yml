@@ -19,7 +19,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/scraper"
     schedule:
-      interval: "semiannually"
+      interval: "monthly"
     groups:
       python:
         patterns: ["*"]
