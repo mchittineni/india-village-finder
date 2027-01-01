@@ -687,9 +687,11 @@
     // since the panel never fully disappears there (the header stays docked).
     $("#collapse-btn").onclick = function () {
       setCollapsed(!$("#app").classList.contains("collapsed"));
+      if (!isCompact()) $("#show-sidebar").focus({ preventScroll: true });
     };
     $("#show-sidebar").onclick = function () {
       setCollapsed(false);
+      $("#collapse-btn").focus({ preventScroll: true });
     };
     var nb = $("#near-me");
     if (nb) {

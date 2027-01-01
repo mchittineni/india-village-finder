@@ -1,17 +1,17 @@
 {
   "state": "Kerala",
   "state_code": 32,
-  "generated_at": "2026-12-30T01:11:45Z",
+  "generated_at": "2027-01-01T10:42:29Z",
   "source": "Local Government Directory (lgdirectory.gov.in), Ministry of Panchayati Raj, Govt. of India",
   "source_mirror": "data.gov.in (Open Government Data platform, LGD API)",
-  "source_date": "30Dec2026",
+  "source_date": "01Jan2027",
   "counts": {
     "districts": 14,
     "mandals": 78,
     "villages": 1666,
     "with_pincode": 1666,
     "with_local_names": 495,
-    "with_coords": 294
+    "with_coords": 295
   },
   "native_lang": "ml",
   "dropped_villages_without_mandal": 0,
