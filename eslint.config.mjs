@@ -32,7 +32,8 @@ export default [
         Fuse: "readonly",
         protomapsL: "readonly",
         VF_CONFIG: "readonly",
-        VF_I18N: "readonly"
+        VF_I18N: "readonly",
+        VF_RECENT: "readonly"
       }
     },
     rules: {
