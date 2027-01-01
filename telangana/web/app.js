@@ -2354,6 +2354,22 @@
     var rows = (villagesByMandal[m.i] || []).slice().sort(function (a, b) {
       return norm(a[0]) < norm(b[0]) ? -1 : 1;
     });
+    if (rows.length) {
+      var download = el("button", "mandal-csv", esc(t("download_list")));
+      download.type = "button";
+      download.setAttribute("aria-label", t("download_list"));
+      download.onclick = function () {
+        var csv = window.VF_CSV(CFG.state, d.n, m.n, rows, localNames, translitNames);
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        link.download = "villages-" + m.c + ".csv";
+        link.click();
+        setTimeout(function () {
+          URL.revokeObjectURL(link.href);
+        }, 1000);
+      };
+      p.appendChild(download);
+    }
     if (!rows.length) {
       if (!stage2Loaded) {
         list.appendChild(el("div", "panel-loading", esc(t("loading_map")) + "…"));
