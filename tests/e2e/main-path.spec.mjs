@@ -141,6 +141,24 @@ test("clearing the search with no village open shows the mandal, district or sta
   expect(errors).toEqual([]);
 });
 
+test("hiding the desktop sidebar moves focus to the visible toggle and back", async ({ page }) => {
+  await page.setViewportSize({ width: 821, height: 800 });
+  await openState(page, "andhra_pradesh");
+  const hide = page.locator("#collapse-btn");
+  const show = page.locator("#show-sidebar");
+
+  await hide.press("Enter");
+  await expect(show).toBeFocused();
+  await expect(page.locator("#sidebar")).toBeHidden();
+  await expect(page.locator("#map-wrap")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#sidebar :focus")).toHaveCount(0);
+
+  await show.press("Enter");
+  await expect(hide).toBeFocused();
+  await expect(page.locator("#search")).toBeVisible();
+});
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 390, height: 844 }
@@ -150,6 +168,10 @@ for (const viewport of [
     await openState(page, "telangana");
     await page.locator("#collapse-btn").click();
     await expect(page.locator("#app")).toHaveClass(/collapsed/);
+    if (viewport.width <= 820) {
+      await expect(page.locator("#search")).toBeVisible();
+      await expect(page.locator("#show-sidebar")).toBeHidden();
+    }
 
     await page.keyboard.press("/");
     await expect(page.locator("#app")).not.toHaveClass(/collapsed/);

@@ -46,6 +46,8 @@ same level, a group of villages inside a district; each state uses its own word.
    district and then your mandal or taluk on the map.
 3. **Tap what you need**, such as weather or mandi prices. Tap **Share** to send the
    village's link on WhatsApp or anywhere else.
+4. **Download a mandal list.** Open a mandal or taluk and choose **Download list (CSV)**
+   above the villages to save their names, native names where available, LGD codes and PINs.
 
 Change the language at the top of the page: English, తెలుగు, ಕನ್ನಡ, தமிழ், മലയാളം, मराठी,
 हिन्दी or اردو.
