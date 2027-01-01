@@ -54,3 +54,32 @@ def test_transliterate_falls_back_to_cache_for_unseeded(monkeypatch):
     monkeypatch.setattr(enn, "get_engine", _boom)
     out = enn.transliterate("te", ["Guntur"], beam=4, cache={"te:guntur": "గుంటూరు"})
     assert out == {"Guntur": "గుంటూరు"}
+
+
+def test_evaluate_scores_model_and_cache_instead_of_matching_seeds(tmp_path, monkeypatch):
+    data = tmp_path / "sample" / "web" / "data"
+    data.mkdir(parents=True)
+    (data / "names.json").write_text('{"1": "గుంటూరు", "2": "అనంతపురం"}', encoding="utf-8")
+    (data / "villages.json").write_text(
+        '{"rows": [["Guntur", null, 1], ["Anantapur", null, 2]]}', encoding="utf-8"
+    )
+    monkeypatch.setattr(enn, "ROOT", tmp_path)
+    seeds = {"guntur": "గుంటూరు", "anantapur": "అనంతపురం"}
+    monkeypatch.setattr(enn, "load_name_seeds", lambda lang: seeds)
+    monkeypatch.setattr(enn, "save_cache", lambda cache: None)
+    calls = []
+
+    class FakeEngine:
+        def translit_word(self, word, topk):
+            calls.append(word)
+            return {"te": ["తప్పు"]}
+
+    monkeypatch.setattr(enn, "get_engine", lambda lang, beam: FakeEngine())
+    cache = {"te:anantapur": "తప్పు"}
+    result = enn.evaluate("sample", "te", beam=4, cache=cache)
+
+    assert result["n"] == 2
+    assert result["exact"] == 0
+    assert result["charAcc"] < 100
+    assert calls == ["Guntur"]
+    assert enn.transliterate("te", ["Guntur"], beam=4, cache=cache) == {"Guntur": "గుంటూరు"}
