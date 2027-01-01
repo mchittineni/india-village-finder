@@ -59,6 +59,7 @@ from config import (  # shared per-state registry + name seeds + boundary tiles
     BOUNDARY_TILES,
     FARM_INPUTS,
     FARMER_SCHEMES_URL,
+    KNOWN_EMPTY_DISTRICTS,
     MANDI_PRICES_URL,
     MAP_OVERLAYS,
     STATES,
@@ -239,19 +240,21 @@ def verify_live(state_code, districts, mandals) -> dict:
 
         c = LGDClient()
         live = c.districts(state_code)
-        # The village feed can't carry a district that has no villages (Mumbai city
-        # is fully urban). Accept a missing district only when LGD lists no
-        # sub-districts for it; any other gap is a real mismatch.
+        # Only explicitly known fully urban districts may be absent from the
+        # village feed, and only while LGD lists no sub-districts for them.
         empty = [
-            d["districtNameEnglish"]
+            d
             for d in live
-            if d["districtCode"] not in districts and not c.sub_districts(d["districtCode"])
+            if d["districtCode"] not in districts
+            and (state_code, d["districtCode"]) in KNOWN_EMPTY_DISTRICTS
+            and c.sub_districts(d["districtCode"]) == []
         ]
         expected = len(live) - len(empty)
-        ok = expected == len(districts)
+        expected_codes = {d["districtCode"] for d in live} - {d["districtCode"] for d in empty}
+        ok = expected == len(districts) and expected_codes == set(districts)
         check = {"check": "district count", "live": expected, "dump": len(districts), "pass": ok}
         if empty:
-            check["without_villages"] = empty
+            check["without_villages"] = [d["districtNameEnglish"] for d in empty]
         result["checks"].append(check)
         if live:
             d0 = live[0]
