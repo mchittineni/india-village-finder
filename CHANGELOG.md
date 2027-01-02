@@ -36,8 +36,9 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
-- **Open mandal on the map** (#263). Moving the mouse or keyboard focus off it no
-  longer paints over it, so the base map stays visible and its neighbours stay faded.
+- **Open mandal painted over on mouse-out** (#263). The open mandal now keeps its
+  outline and see-through fill, and its neighbours stay faded, when the mouse or
+  keyboard focus leaves it.
 - **Native-names workflow** (#258). The install step keeps the CPU build of torch
   2.2.2, so the transliteration model loads again, and the job now loads the
   model before it saves the environment to the cache.
