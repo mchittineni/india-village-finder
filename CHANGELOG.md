@@ -36,6 +36,9 @@ release attaches downloadable datasets; see [Releases][releases].
 
 ### Fixed
 
+- **Opening Mandi prices, Schemes or Land parcels left keyboard focus behind**
+  (#261). Focus now moves to the panel's title. Escape or the close button closes
+  the panel and returns focus to the tile that opened it.
 - **The map stopped working when unpkg.com or jsDelivr had a problem.** The map and
   search libraries are now served from this site, in the same versions as before.
 - **Native-names workflow** (#258). The install step keeps the CPU build of torch
