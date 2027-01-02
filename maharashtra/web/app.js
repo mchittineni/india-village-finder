@@ -1997,7 +1997,11 @@
               layer.bringToFront();
             },
             mouseout: function () {
-              mLayer.resetStyle(layer);
+              if (view.m) {
+                styleOpenMandal(view.m);
+              } else {
+                mLayer.resetStyle(layer);
+              }
             },
             click: function (e) {
               if (parcelAt(e)) return;
@@ -2022,6 +2026,23 @@
     renderDistrictPanel(d);
     renderLegend(breaks, t("villages_per_" + DIV));
     if (opts.then) opts.then();
+  }
+
+  /**
+   * Outline the open mandal with a see-through fill and fade its siblings, so the
+   * base map's village names and roads show inside it. Used when a mandal is
+   * opened and again on mouse-out, which also runs when keyboard focus leaves.
+   * @param {Mandal} m  The open mandal.
+   * @returns {void}
+   */
+  function styleOpenMandal(m) {
+    Object.keys(mLayerByCode).forEach(function (c) {
+      mLayerByCode[c].setStyle(
+        +c === m.c
+          ? { weight: 3, color: "#0f172a", fillOpacity: 0.08 }
+          : { weight: 0.8, color: "#ffffff", fillOpacity: 0.35 }
+      );
+    });
   }
 
   // ---- VILLAGE list (one mandal) --------------------------------------
@@ -2066,14 +2087,8 @@
     }
     // de-emphasise siblings; outline the selected mandal with a see-through
     // fill so the base map's village names and roads show inside it
-    Object.keys(mLayerByCode).forEach(function (c) {
-      var lyr = mLayerByCode[c];
-      lyr.setStyle(
-        +c === m.c
-          ? { weight: 3, color: "#0f172a", fillOpacity: 0.08 }
-          : { weight: 0.8, color: "#ffffff", fillOpacity: 0.35 }
-      );
-    });
+    styleOpenMandal(m);
+
     var lyr = mLayerByCode[m.c];
     if (lyr) {
       map.fitBounds(lyr.getBounds(), { padding: [60, 60], maxZoom: 12 });
