@@ -246,9 +246,27 @@ jobs:
         id: tests
         if: steps.overlay.outputs.count != '0'
         continue-on-error: true
+        shell: bash
+        run: python -m pytest scraper/tests -q 2>&1 | tee /tmp/pytest.txt
+
+      - name: Report data tests
+        id: report
+        if: steps.overlay.outputs.count != '0'
+        env:
+          OUTCOME: ${{ steps.tests.outcome }}
         run: |
-          python -m pytest scraper/tests -q | tee /tmp/pytest.txt
-          echo "outcome=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          delimiter=$(cat /proc/sys/kernel/random/uuid)
+          echo "result<<$delimiter" >> "$GITHUB_OUTPUT"
+          {
+            if [ "$OUTCOME" = success ]; then
+              echo '**Data tests (pytest): passed**'
+            else
+              echo '**Data tests (pytest): failed**'
+              echo
+              tail -n 25 /tmp/pytest.txt | sed 's/^/    /'
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY" "$GITHUB_OUTPUT"
+          echo "$delimiter" >> "$GITHUB_OUTPUT"
 
       - name: Detect changes to neural names
         id: changed
@@ -281,7 +299,9 @@ jobs:
             Regenerated `web/data/names_translit.json` via `scraper/enrich_native_names.py`
             (AI4Bharat IndicXlit) on GitHub Actions — state(s) `${{ inputs.state || 'all' }}`, beam `${{ inputs.beam || '4' }}`.
 
-            Per-state accuracy vs LGD gold and the pytest result are in the
+            ${{ steps.report.outputs.result }}
+
+            Per-state accuracy vs LGD gold is in the
             [run summary](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
 
             > The committed JSON is read as plain data by the map, the CSV build and CI —
@@ -292,7 +312,8 @@ jobs:
           reviewers: mchittineni
 
       - name: Commit and push changes directly
-        if: inputs.branch != '' && inputs.branch != 'data/neural-native-names' && steps.changed.outputs.yes == 'true'
+        id: direct
+        if: steps.tests.outcome == 'success' && inputs.branch != '' && inputs.branch != 'data/neural-native-names' && steps.changed.outputs.yes == 'true'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -305,6 +326,8 @@ jobs:
         run: |
           if [ -n "${{ steps.cpr.outputs.pull-request-url }}" ]; then
             echo "PR ${{ steps.cpr.outputs.pull-request-url }}" >> "$GITHUB_STEP_SUMMARY"
-          else
+          elif [ "${{ steps.direct.outcome }}" = success ]; then
             echo "Directly pushed changes to branch ${{ inputs.branch }}" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ steps.cpr.outcome }}" = skipped ] && [ "${{ steps.tests.outcome }}" = failure ]; then
+            echo "Skipped direct push because data tests failed." >> "$GITHUB_STEP_SUMMARY"
           fi
