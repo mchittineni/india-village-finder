@@ -269,13 +269,14 @@ def _xlit_name(engine, lang: str, name: str) -> str:
     return "".join(out)
 
 
-def transliterate(lang: str, names, beam: int, cache: dict) -> dict:
+def transliterate(lang: str, names, beam: int, cache: dict, *, use_seeds: bool = True) -> dict:
     """Return {english_name: native}. Human-verified seeds (manual overrides + OSM
     name:<lang> tags) win outright; only names with neither a seed nor a cache entry
     hit the model. The cache is persisted as we go so a long run is resumable.
-    When every name is seeded, the heavy IndicXlit model never loads."""
+    When every name is seeded, the heavy IndicXlit model never loads.
+    Evaluation disables seeds so reference names cannot supply the predictions."""
     uniq = sorted({n.strip() for n in names if n.strip()})
-    seeds = load_name_seeds(lang)
+    seeds = load_name_seeds(lang) if use_seeds else {}
     missing = [n for n in uniq if n.lower() not in seeds and f"{lang}:{n.lower()}" not in cache]
     if missing:
         engine = get_engine(lang, beam)
@@ -485,7 +486,7 @@ def evaluate(slug: str, lang: str, beam: int, cache: dict):
     pairs = [
         (by_code[c], native) for c, native in gold.items() if c in by_code and "(" not in by_code[c]
     ]
-    mapping = transliterate(lang, [en for en, _ in pairs], beam, cache)
+    mapping = transliterate(lang, [en for en, _ in pairs], beam, cache, use_seeds=False)
 
     n = exact = 0
     acc = 0.0

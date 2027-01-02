@@ -597,6 +597,7 @@ def _build_web(state_code, cfg, web: Path):
     for fname in (
         "index.html",
         "styles.css",
+        "csv.js",
         "app.js",
         "i18n.js",
         "lookup.js",

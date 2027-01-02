@@ -22,6 +22,9 @@ tamil_nadu/web/
 kerala/web/
 maharashtra/web/
 
+# Third-party libraries, kept byte for byte as published
+vendor/
+
 # Python is formatted by Black, not Prettier.
 *.py
 

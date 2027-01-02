@@ -1,5 +1,5 @@
-// Main path through a state app, in a real browser. Network outside the app and
-// its CDN files gets fixed replies (fixtures.mjs).
+// Main path through a state app, in a real browser. Every outside host gets
+// fixed replies (fixtures.mjs).
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, openState, STATES } from "./fixtures.mjs";
 
@@ -141,6 +141,24 @@ test("clearing the search with no village open shows the mandal, district or sta
   expect(errors).toEqual([]);
 });
 
+test("hiding the desktop sidebar moves focus to the visible toggle and back", async ({ page }) => {
+  await page.setViewportSize({ width: 821, height: 800 });
+  await openState(page, "andhra_pradesh");
+  const hide = page.locator("#collapse-btn");
+  const show = page.locator("#show-sidebar");
+
+  await hide.press("Enter");
+  await expect(show).toBeFocused();
+  await expect(page.locator("#sidebar")).toBeHidden();
+  await expect(page.locator("#map-wrap")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#sidebar :focus")).toHaveCount(0);
+
+  await show.press("Enter");
+  await expect(hide).toBeFocused();
+  await expect(page.locator("#search")).toBeVisible();
+});
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 390, height: 844 }
@@ -150,6 +168,10 @@ for (const viewport of [
     await openState(page, "telangana");
     await page.locator("#collapse-btn").click();
     await expect(page.locator("#app")).toHaveClass(/collapsed/);
+    if (viewport.width <= 820) {
+      await expect(page.locator("#search")).toBeVisible();
+      await expect(page.locator("#show-sidebar")).toBeHidden();
+    }
 
     await page.keyboard.press("/");
     await expect(page.locator("#app")).not.toHaveClass(/collapsed/);
@@ -230,13 +252,64 @@ test("the district legend has no backwards range and keeps the map colours", asy
   expect([...new Set(map)].filter((c) => legend.includes(c)).sort()).toEqual([...legend].sort());
 });
 
-test("a failed villages.json shows an error with Retry", async ({ page }) => {
-  test.fail(true, "Known bug #109: the page loops forever when villages.json fails");
-  test.setTimeout(20_000);
-  await page.route("**/web/data/villages.json", (route) => route.abort());
+test("a failed villages.json lets the user retry the current search", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/web/data/villages.json", (route) => {
+    attempts++;
+    if (attempts === 1) return route.abort();
+    if (attempts === 2) return route.fulfill({ json: {} });
+    return route.continue();
+  });
   await openState(page, "telangana");
-  await page.locator("#search").fill("Guntur", { timeout: 5_000 });
-  await expect(page.getByRole("button", { name: /retry/i })).toBeVisible({ timeout: 5_000 });
+  const search = page.locator("#search");
+  await search.fill("Guntur");
+  const retry = page.getByRole("button", { name: /retry/i });
+  await expect(retry).toBeVisible();
+  expect(attempts).toBe(1);
+  await retry.click();
+  await expect(retry).toBeVisible();
+  expect(attempts).toBe(2);
+  await search.fill("Bheempur");
+  await retry.click();
+  await expect(page.locator("#panel button.row", { hasText: "PIN 504312" }).first()).toBeVisible();
+  await expect(search).toHaveValue("Bheempur");
+  expect(attempts).toBe(3);
+});
+
+test("mandal shapes load independently and the open list can be retried", async ({ page }) => {
+  let release;
+  const waiting = new Promise((resolve) => {
+    release = resolve;
+  });
+  let offline = true;
+  await page.route("**/web/data/villages.json", async (route) => {
+    await waiting;
+    return offline ? route.abort() : route.continue();
+  });
+  await openState(page, "telangana");
+  const rows = page.locator("#panel .list button.row");
+  try {
+    await rows.filter({ hasText: "Adilabad" }).first().click();
+    await expect(page.locator("#app")).toHaveAttribute("data-level", "district");
+    await expect(page.locator("#map path.leaflet-interactive").first()).toBeVisible();
+    await rows.first().click();
+    await expect(page.locator("#panel .panel-loading")).toBeVisible();
+  } finally {
+    release();
+  }
+  const retry = page.getByRole("button", { name: /retry/i });
+  await expect(retry).toBeVisible();
+  offline = false;
+  await retry.click();
+  await expect(rows.first()).toBeVisible();
+  await expect(page.locator("#app")).toHaveAttribute("data-level", "mandal");
+});
+
+test("a failed mandal boundary request does not disable village search", async ({ page }) => {
+  await page.route("**/web/data/mandals.geojson", (route) => route.abort());
+  await openState(page, "telangana");
+  await page.locator("#search").fill("Bheempur");
+  await expect(page.locator("#panel button.row", { hasText: "PIN 504312" }).first()).toBeVisible();
 });
 
 // Problems axe already finds on main, as "rule target". They are real and

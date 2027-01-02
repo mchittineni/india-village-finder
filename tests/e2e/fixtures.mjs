@@ -2,10 +2,6 @@
 // of console errors / page errors collected while the test runs.
 import { test as base, expect } from "@playwright/test";
 
-// The page's own <script>/<link> CDN files (SRI-pinned) are the only real
-// network the tests use.
-const CDN = new Set(["unpkg.com", "cdn.jsdelivr.net"]);
-
 // 1×1 transparent PNG for map tiles and WMS overlays.
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
@@ -62,7 +58,6 @@ export const test = base.extend({
         }
         return route.continue();
       }
-      if (CDN.has(url.hostname)) return route.continue();
       if (url.protocol === "data:") return route.continue();
       return route.fulfill(stub(url, req.resourceType()));
     });

@@ -13,6 +13,7 @@ export default [
       "notes/**",
       "docs/api/**",
       "api/**",
+      "vendor/**",
       ".cache/**",
       ...STATES.map((s) => `${s}/**`)
     ]
