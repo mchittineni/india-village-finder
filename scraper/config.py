@@ -278,6 +278,10 @@ STATES: dict[int, dict] = {
     },
 }
 
+# Fully urban districts known to be absent from the village feed. Exempt only
+# these (state code, district code) pairs if LGD lists no sub-districts.
+KNOWN_EMPTY_DISTRICTS: frozenset[tuple[int, int]] = frozenset({(27, 482)})  # Mumbai city
+
 # Friendly aliases → LGD code, accepted by every script's --state flag.
 ALIAS: dict[str, int] = {
     "ap": 28,
