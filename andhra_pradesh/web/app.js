@@ -450,6 +450,7 @@
     wireSearch();
     wireChrome();
     wireCadastre();
+    wirePanels();
     wireMandi();
     wireSchemes();
 
@@ -1033,7 +1034,7 @@
       });
     }
     var plClose = $("#pl-close");
-    if (plClose) plClose.onclick = hideParcelList;
+    if (plClose) plClose.onclick = dismissPanel;
   }
 
   /**
@@ -1229,8 +1230,76 @@
     refreshParcelList(row, 0);
   }
 
+  // ---- corner panels: keyboard focus -----------------------------------
+  // Panel id -> the village tile that opens it. The tile is looked up when the
+  // panel closes, because a language change or a search draws the tiles again.
+  var PANEL_TILES = {
+    "mandi-panel": "mandi",
+    "schemes-panel": "schemes",
+    "parcel-list": "parcels"
+  };
+
+  /**
+   * Show a corner panel and move focus to its title. Focus stays put when the
+   * user is already inside the panel (its list only refreshed) or has moved on to
+   * something else while the parcels were loading.
+   * @param {string} id  Panel element id, a key of PANEL_TILES.
+   * @returns {void}
+   */
+  function showPanel(id) {
+    var panel = $("#" + id);
+    var at = document.activeElement;
+    panel.classList.remove("hidden");
+    if (panel.contains(at)) return;
+    var fromTile = at && at.getAttribute("data-tile") === PANEL_TILES[id];
+    // The body has focus when the focused element was hidden, and after a click
+    // on a button in Safari.
+    if (!at || at === document.body || fromTile || at.closest(".parcel-list"))
+      $(".pl-title", panel).focus({ preventScroll: true });
+  }
+
+  /**
+   * Close the open corner panel for the user (close button or Escape) and give
+   * focus back to its tile, or to the side-panel toggle when the tile is not on
+   * screen. Focus that is already outside the panel stays where it is.
+   * @returns {void}
+   */
+  function dismissPanel() {
+    var id = Object.keys(PANEL_TILES).filter(function (key) {
+      var p = $("#" + key);
+      return p && !p.classList.contains("hidden");
+    })[0];
+    if (!id) return;
+    var at = document.activeElement;
+    var giveBack = !at || at === document.body || $("#" + id).contains(at);
+    hideParcelList();
+    closeMandi();
+    closeSchemes();
+    if (!giveBack) return;
+    var target = [
+      $('[data-tile="' + PANEL_TILES[id] + '"]'),
+      $("#show-sidebar"),
+      $("#collapse-btn")
+    ].filter(function (node) {
+      return node && node.getClientRects().length;
+    })[0];
+    if (target) target.focus();
+  }
+
+  /**
+   * Close the open corner panel on Escape, unless something else used the key
+   * (the search box clears itself first) or an input method is composing.
+   * @returns {void}
+   */
+  function wirePanels() {
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing) dismissPanel();
+    });
+  }
+
   // ---- parcel list (right panel) --------------------------------------
   var parcelRows = []; // [{ id, survey, area, props, bounds }]
+  var parcelTimer = null; // next try while the parcels are still loading
 
   /**
    * Populate the right-hand parcel list with the selected village's plots by
@@ -1243,8 +1312,9 @@
     var gl = cadLayer && cadLayer.getMaplibreMap && cadLayer.getMaplibreMap();
     if (!gl || !$("#parcel-list")) return;
     var feats = gl.getLayer("cad-sel") ? gl.queryRenderedFeatures({ layers: ["cad-sel"] }) : [];
+    clearTimeout(parcelTimer);
     if (!feats.length && tries < 6) {
-      setTimeout(function () {
+      parcelTimer = setTimeout(function () {
         refreshParcelList(row, tries + 1);
       }, 450);
       return;
@@ -1278,7 +1348,7 @@
     renderParcelList("");
     closeMandi(); // the corner panels are exclusive — one at a time
     closeSchemes();
-    $("#parcel-list").classList.remove("hidden");
+    showPanel("parcel-list");
   }
 
   /**
@@ -1327,10 +1397,12 @@
   }
 
   /**
-   * Hide and clear the parcel list.
+   * Hide and clear the parcel list, and stop waiting for parcels still loading,
+   * so a late list cannot replace a panel opened since.
    * @returns {void}
    */
   function hideParcelList() {
+    clearTimeout(parcelTimer);
     var panel = $("#parcel-list");
     if (panel) panel.classList.add("hidden");
     parcelRows = [];
@@ -2677,6 +2749,7 @@
         b.rel = "noopener";
       } else {
         b.type = "button";
+        b.setAttribute("data-tile", tl.k); // lets a closed panel find its tile
         b.onclick = function () {
           if (tl.act) return tl.act();
           var was = b.getAttribute("aria-pressed") === "true";
@@ -3160,8 +3233,8 @@
     if (!panel) return;
     hideParcelList(); // the corner panels are exclusive — one at a time
     closeSchemes();
-    panel.classList.remove("hidden");
     $("#mp-title").textContent = t("mandi_title");
+    showPanel("mandi-panel");
     $("#mp-search").placeholder = t("mandi_search_ph");
     $("#mp-search").value = "";
     $("#mp-sub").textContent = t("mandi_loading");
@@ -3283,7 +3356,7 @@
    */
   function wireMandi() {
     if (!(window.VF_MANDI && CFG.mandi && CFG.mandi.url && $("#mandi-panel"))) return;
-    $("#mp-close").onclick = closeMandi;
+    $("#mp-close").onclick = dismissPanel;
     $("#mp-district").addEventListener("change", function () {
       renderMandi(this.value, "");
     });
@@ -3319,8 +3392,8 @@
     if (!panel) return;
     hideParcelList(); // the corner panels are exclusive — one at a time
     closeMandi();
-    panel.classList.remove("hidden");
     $("#sch-title").textContent = t("sch_title");
+    showPanel("schemes-panel");
     $("#sch-search").placeholder = t("sch_search_ph");
     $("#sch-search").value = "";
     $("#sch-sub").textContent = t("sch_loading");
@@ -3450,7 +3523,7 @@
    */
   function wireSchemes() {
     if (!(window.VF_SCHEMES && CFG.schemes && CFG.schemes.url && $("#schemes-panel"))) return;
-    $("#sch-close").onclick = closeSchemes;
+    $("#sch-close").onclick = dismissPanel;
     var inp = $("#sch-search");
     var t2;
     inp.addEventListener("input", function () {

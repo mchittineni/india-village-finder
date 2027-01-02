@@ -252,9 +252,9 @@
         </div>
 
         <!-- Land-parcel list for the selected village (populated on demand) -->
-        <aside id="parcel-list" class="parcel-list card hidden" aria-label="Land parcels">
+        <aside id="parcel-list" class="parcel-list card hidden" aria-labelledby="pl-title">
           <div class="pl-head">
-            <div class="pl-title">Land parcels</div>
+            <div class="pl-title" id="pl-title" tabindex="-1">Land parcels</div>
             <button id="pl-close" class="icon-btn" title="Close" aria-label="Close">×</button>
           </div>
           <div id="pl-sub" class="pl-sub"></div>
@@ -272,9 +272,9 @@
 
         <!-- Mandi (APMC market) prices for the selected village's district
              (populated on demand from the daily Agmarknet snapshot) -->
-        <aside id="mandi-panel" class="parcel-list card hidden" aria-label="Mandi prices">
+        <aside id="mandi-panel" class="parcel-list card hidden" aria-labelledby="mp-title">
           <div class="pl-head">
-            <div class="pl-title" id="mp-title">Mandi prices</div>
+            <div class="pl-title" id="mp-title" tabindex="-1">Mandi prices</div>
             <button id="mp-close" class="icon-btn" title="Close" aria-label="Close">×</button>
           </div>
           <div id="mp-sub" class="pl-sub"></div>
@@ -297,9 +297,9 @@
 
         <!-- Government schemes for farmers (weekly myScheme snapshot) plus the
              curated farm-inputs (fertilizer/soil) quick reference -->
-        <aside id="schemes-panel" class="parcel-list card hidden" aria-label="Government schemes">
+        <aside id="schemes-panel" class="parcel-list card hidden" aria-labelledby="sch-title">
           <div class="pl-head">
-            <div class="pl-title" id="sch-title">Schemes</div>
+            <div class="pl-title" id="sch-title" tabindex="-1">Schemes</div>
             <button id="sch-close" class="icon-btn" title="Close" aria-label="Close">×</button>
           </div>
           <div id="sch-sub" class="pl-sub"></div>
